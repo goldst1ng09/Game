@@ -5950,4 +5950,40 @@ html,body,#game,#cv{-webkit-touch-callout:none;-webkit-user-select:none;user-sel
 if(typeof Q9IOS!="undefined"&&Q9IOS){["gesturestart","gesturechange","gestureend"].forEach(v=>document.addEventListener(v,e=>e.preventDefault(),{passive:false}));
  const g=document.getElementById("game");if(g)g.addEventListener("touchmove",e=>{if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false})}
 </script>
+<script>
+/* ===== v57: музыка в хорошем качестве. На сайте треки лежат рядом с игрой (music/*.mp3, 192 кбит/с);
+   если файла нет (игра открыта как один файл), играет встроенная сжатая копия ===== */
+const Q12ON=/^https?:$/.test(location.protocol);
+const Q12U=new Map(),Q12B=new Map();
+function q12K(s){return typeof s=="string"&&s.startsWith("data:audio")?s.length+":"+s.slice(-64):null}
+function q12N(s){const i=s.indexOf(",")+1;let p=0;if(s.endsWith("=="))p=2;else if(s.endsWith("="))p=1;return (s.length-i)*3/4-p}
+try{for(const[d,f]of[[TRK[0],"t0"],[TRK[1],"powerup"],[LMU,"powerup"],[TRK[2],"t2"],[SECM,"secm"],[OWL,"owl"],[IBM,"infected"],[WIM,"final"],[window.FIN7,"final"],[window.SXT&&SXT[0],"sx0"],[window.SXT&&SXT[2],"sx2"]]){const k=q12K(d);if(!k)continue;const u="music/"+f+".mp3";Q12U.set(k,u);Q12B.set(q12N(d),u)}}catch(e){}
+const q12Map=s=>{if(!Q12ON)return s;const k=q12K(s);return k&&Q12U.get(k)||s};
+/* 1) потоковые <audio> (Android, ПК): подставляем хороший файл, при ошибке возвращаем встроенный */
+try{const SD=Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype,"src");
+ Object.defineProperty(HTMLMediaElement.prototype,"src",{configurable:true,enumerable:SD.enumerable,get(){return SD.get.call(this)},set(v){const u=q12Map(v);if(u!==v){this.q12o=v;if(!this.q12h){this.q12h=1;this.addEventListener("error",()=>{const o=this.q12o;if(!o)return;this.q12o=null;const pl=!this.paused||this.autoplay;SD.set.call(this,o);if(pl){const p=this.play();if(p&&p.catch)p.catch(()=>{})}})}}SD.set.call(this,u)}});
+ const A0=window.Audio;const A1=function(src){const a=new A0();if(src!==undefined){if(typeof Q9IOS!="undefined"&&Q9IOS&&q12Map(src)!==src)a.preload="none";a.src=src}return a};A1.prototype=A0.prototype;window.Audio=A1}catch(e){}
+/* элементы, созданные ещё до этого патча (меню и т.п.), тоже переводим на хороший файл */
+function q12Fix(el){try{if(!el)return;const s=el.src;if(!q12K(s)||q12Map(s)===s)return;const pl=!el.paused;if(!pl)el.preload="none";el.src=s;if(pl){const p=el.play();if(p&&p.catch)p.catch(()=>{})}}catch(e){}}
+function q12All(){try{if(typeof LA!="undefined")q12Fix(LA);if(typeof VA!="undefined")q12Fix(VA);if(typeof XA!="undefined")q12Fix(XA);if(typeof FA7!="undefined")q12Fix(FA7);for(const k in Q8EL)q12Fix(Q8EL[k]&&Q8EL[k].el);for(const el of Q7AU)q12Fix(el)}catch(e){}}
+q12All();setTimeout(q12All,0);
+/* 2) треки через Web Audio (iPhone и запасные пути): вместо сжатой копии декодируем хороший файл */
+const Q12C=new Map();
+function q12Get(u){let p=Q12C.get(u);if(!p){p=fetch(u).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()});Q12C.set(u,p);p.catch(()=>Q12C.delete(u))}return p.then(b=>b.slice(0))}
+try{const P=(window.BaseAudioContext||window.AudioContext||window.webkitAudioContext).prototype,D0=P.decodeAudioData;
+ P.decodeAudioData=function(ab,ok,er){const u=Q12ON&&ab&&Q12B.get(ab.byteLength);if(!u)return D0.apply(this,arguments);const ctx=this;
+  return new Promise((res,rej)=>{let done=0;const lq=()=>{if(done)return;done=1;D0.call(ctx,ab,b=>{ok&&ok(b);res(b)},e=>{er&&er(e);rej(e)})};const tm=setTimeout(lq,12000);
+   q12Get(u).then(hb=>{if(done)return;D0.call(ctx,hb,b=>{if(done)return;done=1;clearTimeout(tm);ok&&ok(b);res(b)},()=>{clearTimeout(tm);lq()})}).catch(()=>{clearTimeout(tm);lq()})})}}catch(e){}
+/* 3) iPhone: музыка секретных уровней тоже через Web Audio (в v53 там по ошибке играл обычный трек) */
+if(typeof Q9IOS!="undefined"&&Q9IOS){let sxs=null,sxb={},sxp={};
+ const t0=tStart,x0=tStop;
+ tStart=function(){if(!AC||!ob||!isT())return;if(SX&&CL<10&&window.SXT&&SXT[SXI]){const i=SXI;if(sxs){try{sxs.stop()}catch(e){}sxs=null}
+   if(sxb[i]){const s=AC.createBufferSource();s.buffer=sxb[i];s.loop=true;s.connect(ob);if(CRP)s.playbackRate.value=.72;const o=mOff||0;s.start(0,o);mT0=AC.currentTime-o;mOff=0;sxs=s;return}
+   if(!sxp[i]){sxp[i]=1;try{const bin=atob(SXT[i].split(",")[1]),u8=new Uint8Array(bin.length);for(let j=0;j<bin.length;j++)u8[j]=bin.charCodeAt(j);
+    AC.decodeAudioData(u8.buffer,b=>{sxb={};sxb[i]=b;sxp[i]=0;if(isT()&&SX&&SXI==i&&!sxs&&!musHold)tStart()},()=>{sxp[i]=0})}catch(e){sxp[i]=0}}return}
+  return t0.apply(this,arguments)};
+ tStop=function(){if(sxs){try{sxs.stop()}catch(e){}try{sxs.disconnect()}catch(e){}sxs=null}return x0.apply(this,arguments)};
+ {const p0=musPause;musPause=function(){const was=musHold;const r=p0.apply(this,arguments);if(!was&&musHold&&sxs&&AC){const d=sxs.buffer.duration;mOff=(((AC.currentTime-mT0)*(sxs.playbackRate.value||1))%d+d)%d;try{sxs.stop()}catch(e){}sxs=null}return r}}
+}
+</script>
 </body></html>
