@@ -5986,4 +5986,20 @@ if(typeof Q9IOS!="undefined"&&Q9IOS){let sxs=null,sxb={},sxp={};
  {const p0=musPause;musPause=function(){const was=musHold;const r=p0.apply(this,arguments);if(!was&&musHold&&sxs&&AC){const d=sxs.buffer.duration;mOff=(((AC.currentTime-mT0)*(sxs.playbackRate.value||1))%d+d)%d;try{sxs.stop()}catch(e){}sxs=null}return r}}
 }
 </script>
+<script>
+/* ===== v58: музыка не пропадает. Если браузер сам поставил трек на паузу (свернул игру, звонок, выключил экран),
+   через секунду после возврата он снова играет ===== */
+function q13El(){const M=musMode;if(!M||typeof Q8EL=="undefined")return null;
+ if(M[0]=="t"&&M.length==2){if(SX&&CL<10&&window.SXT&&Q8EL["sx"+SXI])return Q8EL["sx"+SXI].el;const E=Q8EL["t"+M[1]];return E&&E.el}
+ if(M=="a"||M=="k")return Q8EL.a&&Q8EL.a.el;if(M=="q")return Q8EL.q&&Q8EL.q.el;
+ if(M=="l")return typeof LA!="undefined"&&LA&&LA.src?LA:null;if(M=="v")return typeof VA!="undefined"?VA:null;if(M=="x")return typeof XA!="undefined"?XA:null;return null}
+let Q13W=0;
+function q13Tick(){try{if(document.hidden||!AC)return;if(AC.state!="running"){if(AC.state!="closed")AC.resume().catch(()=>{});return}
+ if(musHold||MFP||typeof Q9IOS!="undefined"&&Q9IOS&&musMode!="f")return;
+ const el=q13El();if(!el||!el.paused||el.ended&&!el.loop){Q13W=0;return}
+ if(++Q13W<2)return;Q13W=0;const p=el.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
+setInterval(q13Tick,600);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(q13Tick,300)});
+["pointerdown","touchend","keydown"].forEach(v=>addEventListener(v,()=>{try{if(AC&&AC.state!="running"&&AC.state!="closed")AC.resume().catch(()=>{})}catch(e){}},{passive:true}));
+</script>
 </body></html>
