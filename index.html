@@ -5941,4 +5941,13 @@ function q10Go(){let o;try{o=q10Imp($("#q10c").value)}catch(e){$("#q10m").textCo
 /* на iPhone без режима «как приложение» кнопки ⛶ нет: подсказываем, как открыть игру на весь экран */
 if(typeof Q9IOS!="undefined"&&Q9IOS&&!navigator.standalone){const mt=$("#mt");if(mt&&!$("#fsb")){const b=document.createElement("button");b.className="chip";b.id="fsb";b.style.cssText="margin-left:auto;color:var(--ink);font-size:18px;font-family:inherit;padding:0 11px;line-height:1";b.textContent="⛶";b.addEventListener("click",e=>{e.stopPropagation();sClick&&sClick();modal(`<h3>⛶ На весь экран</h3><p>На iPhone сайты не могут сами развернуться на весь экран, но игру можно поставить как приложение:</p><p style="text-align:left">1. Нажми «Поделиться» ⬆️ внизу Safari.<br>2. Выбери «На экран Домой» и нажми «Добавить».<br>3. Запускай игру с новой иконки: она откроется на весь экран.</p><p style="text-align:left">Прогресс с иконки хранится отдельно. Чтобы его перенести: «⚙ Звук» → «💾 Перенос прогресса» → «Получить код», а в игре с иконки там же «Ввести код».</p><div class="row"><button class="btn" onclick="cl()">Понятно</button></div>`)});mt.parentNode.insertBefore(b,mt);mt.style.marginLeft="6px"}}
 </script>
+<style>/* v56: iPhone — никаких луп, меню и выделения при долгом касании (они дают рывки в бою) */
+html,body,#game,#cv{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+#game,#game *{-webkit-touch-callout:none}
+</style>
+<script>
+/* v56: iPhone — щипок больше не масштабирует страницу во время игры */
+if(typeof Q9IOS!="undefined"&&Q9IOS){["gesturestart","gesturechange","gestureend"].forEach(v=>document.addEventListener(v,e=>e.preventDefault(),{passive:false}));
+ const g=document.getElementById("game");if(g)g.addEventListener("touchmove",e=>{if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false})}
+</script>
 </body></html>
