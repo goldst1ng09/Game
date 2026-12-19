@@ -6002,4 +6002,11 @@ setInterval(q13Tick,600);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(q13Tick,300)});
 ["pointerdown","touchend","keydown"].forEach(v=>addEventListener(v,()=>{try{if(AC&&AC.state!="running"&&AC.state!="closed")AC.resume().catch(()=>{})}catch(e){}},{passive:true}));
 </script>
+<script>
+/* v59: iPhone — жуткая музыка Ихора делается из трека секретного уровня (как на Android), а не из трека Астро */
+if(typeof Q9IOS!="undefined"&&Q9IOS){let q14p=0;
+ const q14Play=()=>{if(!AC||!ob||musMode!="k"||KN||musHold||!Q8AB)return;const o=obuf;obuf=null;kbuf=Q8AB;try{kPlay()}finally{obuf=o}};
+ kStart=function(){if(!AC||!ob||musMode!="k")return;if(Q8AB)return q14Play();if(q14p)return;q14p=1;
+  try{const bin=atob(AST.split(",")[1]),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);AC.decodeAudioData(u8.buffer,b=>{Q8AB=b;q14p=0;q14Play()},()=>{q14p=0})}catch(e){q14p=0}}}
+</script>
 </body></html>
