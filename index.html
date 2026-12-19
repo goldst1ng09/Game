@@ -5873,4 +5873,44 @@ function ixFun(k){try{const t=FUN[k];if(!t)return;const b=document.querySelector
 html,body,:root:fullscreen,:root:-webkit-full-screen{background-color:#0a1030!important}
 ::backdrop{background:#0a1030}
 </style>
+<script>
+/* ===== v53: iPhone/iPad — музыка без разнобоя + звук после звонков; кадр не замедляется на слабых устройствах ===== */
+const Q9IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform=="MacIntel"&&navigator.maxTouchPoints>1);
+/* все устройства: при просадке ниже 30 кадров игра больше не уходит в «замедленную съёмку» (шаг до 1/20 с вместо 1/30 с) */
+loop0=function(t){const rw=t-last,dt=Math.min(.05,rw/1000);last=t;if(G.cdn>0&&!G.pause&&!G.over){G.cdn-=dt;if(G.cdn<=0){G.cdn=0;G.slo=1.6;sTick()}draw();cdD();return}let f=1;if(G.slo>0){f=.25+.75*(1-G.slo/1.6);G.slo-=dt}if(!G.pause&&!G.over)adq(rw);if(!G.pause&&!G.over)upd(dt*f);else if(G.over)fx(dt);draw();if(G.slo>0&&!G.pause){cx.save();cx.globalAlpha=.25*G.slo/1.6;cx.fillStyle="#6fb2ff";cx.fillRect(0,0,W,H);cx.restore()}};
+if(Q9IOS){
+ /* 1) треки локаций, Астро и секретного уровня играют через Web Audio (буфер), а не через <audio>:
+       iOS не даёт запускать новый <audio> без касания, из-за этого включался не тот трек */
+ q8ElStart=function(){return false};
+ lStart=function(){if(!AC||!ob||musMode!="l")return;lStop();
+  if(mbuf){msrc=AC.createBufferSource();msrc.buffer=mbuf;msrc.loop=true;msrc.connect(ob);if(CRP)msrc.playbackRate.value=.72;msrc.start()}
+  else if(!mbp){mbp=1;try{const bin=atob(LMU.split(",")[1]),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);
+   AC.decodeAudioData(u8.buffer,b=>{mbuf=musMode=="l"?b:null;mbp=0;if(musMode=="l"&&!msrc)lStart()},()=>{mbp=0})}catch(e){mbp=0}}};
+ kStart=function(){if(!AC||!ob||musMode!="k")return;if(obuf||kbuf)return kPlay();if(kbp)return;kbp=1;
+  try{const bin=atob(OWL.split(",")[1]),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);AC.decodeAudioData(u8.buffer,b=>{kbuf=b;kbp=0;kPlay()},()=>{kbp=0})}catch(e){kbp=0}};
+ /* в памяти держим только трек текущей локации (iPhone закрывает вкладку при нехватке памяти) */
+ {const m0=muFree;muFree=function(m){const r=m0.apply(this,arguments);if(m&&m[0]=="t"&&m.length==2){const k=+m[1];for(const i in tbuf)if(+i!==k)tbuf[i]=null}return r}}
+ /* 2) финальный трек: на iPhone у <audio> не работает громкость (volume всегда 1),
+       поэтому он гремел на полную и не слушался ползунков. Пускаем его через узел громкости. */
+ let Q9FG=null;
+ function q9Route(a){if(a.q9||!AC)return;try{const n=AC.createMediaElementSource(a),g=AC.createGain();g.gain.value=0;n.connect(g);g.connect(AC.destination);Q9FG=g;a.q9=1;let v=0;
+  Object.defineProperty(a,"volume",{configurable:true,get(){return v},set(x){v=Math.max(0,Math.min(1,+x||0));try{g.gain.setTargetAtTime(v,AC.currentTime,.03)}catch(e){g.gain.value=v}}})}catch(e){}}
+ {const f0=q7FA;q7FA=function(){const a=f0.apply(this,arguments);if(a&&AC)q9Route(a);return a}}
+ /* 3) сторож: каждые 0,25 с выключаем музыку, которая не относится к текущему месту */
+ setInterval(()=>{try{
+  if(FA7&&AC&&!FA7.q9)q9Route(FA7);const M=musMode,own=[];
+  if(FA7)own.push([FA7,M=="f"]);
+  if(typeof VA!="undefined"&&VA)own.push([VA,M=="v"]);
+  if(typeof XA!="undefined"&&XA)own.push([XA,M=="x"]);
+  if(typeof LA!="undefined"&&LA)own.push([LA,M=="l"]);
+  for(const k in Q8EL){const E=Q8EL[k];if(E&&E.el)own.push([E.el,k=="a"?(M=="a"||M=="k"):M==k])}
+  for(const[el,ok]of own){if(el.paused||el.muted)continue;if(!ok||musHold){if(el===FA7&&FG7)continue;try{el.pause()}catch(e){}}}
+ }catch(e){}},250);
+ /* 4) после звонка, Siri или будильника iOS ставит звук на паузу («interrupted») — возвращаем при касании и при возврате в игру */
+ const q9Res=()=>{try{if(AC&&AC.state!="running"&&AC.state!="closed"&&!document.hidden)AC.resume()}catch(e){}};
+ ["touchend","pointerup","click"].forEach(v=>addEventListener(v,q9Res,{passive:true}));
+ document.addEventListener("visibilitychange",()=>setTimeout(q9Res,0));
+ addEventListener("pageshow",q9Res);addEventListener("focus",q9Res);
+}
+</script>
 </body></html>
