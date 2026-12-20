@@ -5458,9 +5458,9 @@ const AB="abcdefghjkmnpqrstuvwxyz23456789";
 const esc=t=>String(t==null?"":t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
 const cleanN=t=>String(t||"").replace(/[\u0000-\u001f\u007f-\u009f​-‏‪-‮⁠-⁯﻿]/g,"").trim().slice(0,16)||"Пилот";
 /* уровень открыт ПО-НАСТОЯЩЕМУ (по своему сохранению, без тестового режима карты) */
-function opn(i,sx){if(i<0||i>9)return false;if(i==0)return true;return sx?!!(S.sx||[])[i-1]:(S.stars[i-1]||0)>0}
-function mask(sx){let m=0;for(let i=0;i<10;i++)if(opn(i,sx))m|=1<<i;return m}
-function hasDream(){return (S.sx||[]).some(q=>q)||(typeof dmv=="function"&&dmv())}
+/* v65: секретный уровень «Пленники снов» (10) в совместном вылете; в режиме разработчика открыто всё */function opn(i,sx){if(i==10)return !sx&&(DEV||!!S.bhw);if(i<0||i>9)return false;if(DEV||i==0)return true;return sx?!!(S.sx||[])[i-1]:(S.stars[i-1]||0)>0}
+function mask(sx){let m=0;for(let i=0;i<11;i++)if(opn(i,sx))m|=1<<i;return m}
+function hasDream(){if(DEV)return true;return (S.sx||[]).some(q=>q)||(typeof dmv=="function"&&dmv())}
 /* ---------- room ---------- */
 /* транспорт: в артефакте claude.ai -> capability room; в обычном HTML-файле -> WebRTC через брокер PeerJS (звезда: капитан пересылает всем) */
 function pjRoom(){const PJ=window.peerjs&&window.peerjs.Peer;if(!PJ||!window.RTCPeerConnection)return null;
@@ -5549,7 +5549,7 @@ function upB(){const inMenu=gm.style.display!="block"&&$("#screen").style.displa
  B.style.display=v?"flex":"none";const t=CO.room?"<b>👥</b> "+CO.code.toUpperCase()+" · "+(others().length+1):"<b>👥</b> Вместе";if(B._t!==t){B._t=t;B.innerHTML=t}}
 let ui=0;function open_(){ui=1;CO.note="";drawUI.h=null;drawUI(1)}
 CO.close=()=>{ui=0;cl()};
-function lvOpts(sx){let o="";for(let i=0;i<10;i++)if(opn(i,sx))o+=`<option value="${i}" ${MP.lv==i?"selected":""}>${i+1}. ${esc(LV[i].n)}</option>`;return o}
+function lvOpts(sx){let o="";for(let i=0;i<11;i++)if(opn(i,sx))o+=`<option value="${i}" ${MP.lv==i?"selected":""}>${i==10?"★ Секретный":i+1}. ${esc(LV[i].n)}</option>`;return o}
 function drawUI(force){
  if(!ui||gm.style.display=="block")return;const M=$("#modal"),mine=M.style.display=="flex"&&!!M.querySelector(".coW");
  if(!force&&!mine)return;let h;
@@ -5573,7 +5573,7 @@ function drawUI(force){
  else{const hp=hostP(),q=hp&&hp.presence;
   h=`<small style="text-align:center">Вылет</small><div class="cd">${esc(CO.code.toUpperCase())}</div>
   ${q?`<div class="pl"><span>${esc(cleanN(q.n))}</span><span class="ok">капитан</span></div>
-  <p style="text-align:center">Уровень ${(q.lv|0)+1}${q.sx?" (сны)":""}: ${esc((LV[q.lv|0]||{}).n)}</p>
+  <p style="text-align:center">${(q.lv|0)==10?"Секретный уровень":"Уровень "+((q.lv|0)+1)}${q.sx?" (сны)":""}: ${esc((LV[q.lv|0]||{}).n)}</p>
   ${opn(q.lv|0,q.sx?1:0)?'<p class="ok" style="text-align:center">✓ Уровень у тебя открыт. Ждём, когда капитан начнёт бой.</p>':'<p class="no" style="text-align:center">✕ Этот уровень у тебя ещё не открыт — присоединиться нельзя. Попроси капитана выбрать другой.</p>'}`:'<p style="text-align:center">Ищу вылет…</p>'}
   <p class="nt" id="coNt"></p><div class="row"><button class="btn alt" onclick="CO.quit()">Выйти</button></div>`}
  if(!h.includes('class="h3"')&&!h.startsWith("<h3"))h=`<h3>👥 Совместный вылет</h3>`+h;
