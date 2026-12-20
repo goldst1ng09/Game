@@ -5454,7 +5454,7 @@ window.CO=CO;
 const NK="shnick";let nick="";try{nick=localStorage.getItem(NK)||""}catch(e){}
 if(!nick){nick="Пилот "+(100+Math.random()*900|0);try{localStorage.setItem(NK,nick)}catch(e){}}
 const LINK="https://claude.ai/artifact/UndS81maEK6LrmZYYbLF1W";
-const AB="abcdefghjkmnpqrstuvwxyz23456789";
+const AB="0123456789";
 const esc=t=>String(t==null?"":t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
 const cleanN=t=>String(t||"").replace(/[\u0000-\u001f\u007f-\u009f​-‏‪-‮⁠-⁯﻿]/g,"").trim().slice(0,16)||"Пилот";
 /* уровень открыт ПО-НАСТОЯЩЕМУ (по своему сохранению, без тестового режима карты) */
@@ -5497,7 +5497,7 @@ function pjRoom(){const PJ=window.peerjs&&window.peerjs.Peer;if(!PJ||!window.RTC
    c.on("close",()=>drop(c.peer));c.on("error",()=>drop(c.peer))});
  })}}}
 function getRoom(){if(CO.rm)return CO.rm;CO.rm=(window.claude&&claude.use?Promise.race([claude.use("room"),new Promise(r=>setTimeout(()=>r(null),8000))]):Promise.resolve(null)).catch(()=>null).then(r=>r||pjRoom());return CO.rm}
-getRoom().then(r=>{CO.lobby=r});
+getRoom().then(r=>{if(!window.SH_MQROOM)CO.lobby=r});
 async function joinCode(code,host){
  const r=await getRoom();if(!r)throw new Error("noroom");
  await leave();MP={};CO.armed=0;CO.code=code;CO.host=host;CO.lastGo=0;CO.mates={};CO.note="";
@@ -5557,7 +5557,7 @@ function drawUI(force){
  else if(!CO.lobby)h=`<h3>Совместный вылет</h3><p>Онлайн здесь недоступен: этот браузер не умеет подключаться напрямую к другу. Открой игру в Chrome, Safari или Firefox.</p><div class="row"><button class="btn alt" onclick="CO.close()">Понятно</button></div>`;
  else if(!CO.room)h=`<label><small>Твоё имя в полёте</small><input id="coN" maxlength="16" value="${esc(nick)}" onchange="CO.nick(this.value)"></label>
  <button class="btn" onclick="CO.create()">✈ Создать вылет</button>
- <small style="text-align:center">или введи код друга</small><input id="coC" maxlength="5" placeholder="КОД" autocomplete="off">
+ <small style="text-align:center">или введи код друга</small><input id="coC" maxlength="4" placeholder="0000" inputmode="numeric" pattern="[0-9]*" autocomplete="off" style="font-size:28px;letter-spacing:10px;text-align:center" oninput="this.value=this.value.replace(/[^0-9]/g,'');if(this.value.length==4)CO.join(this.value)">
  <button class="btn alt" onclick="CO.join(document.getElementById('coC').value)">Присоединиться</button>
  <p class="nt" id="coNt"></p><small>Каждый играет со своим сохранением: прогресс друга не трогает твой. Присоединиться можно, только если выбранный уровень у тебя уже открыт.</small>
  <div class="row"><button class="btn alt" onclick="CO.close()">Закрыть</button></div>`;
@@ -5576,17 +5576,17 @@ function drawUI(force){
   <p style="text-align:center">${(q.lv|0)==10?"Секретный уровень":"Уровень "+((q.lv|0)+1)}${q.sx?" (сны)":""}: ${esc((LV[q.lv|0]||{}).n)}</p>
   ${opn(q.lv|0,q.sx?1:0)?'<p class="ok" style="text-align:center">✓ Уровень у тебя открыт. Ждём, когда капитан начнёт бой.</p>':'<p class="no" style="text-align:center">✕ Этот уровень у тебя ещё не открыт — присоединиться нельзя. Попроси капитана выбрать другой.</p>'}`:'<p style="text-align:center">Ищу вылет…</p>'}
   <p class="nt" id="coNt"></p><div class="row"><button class="btn alt" onclick="CO.quit()">Выйти</button></div>`}
- if(!h.includes('class="h3"')&&!h.startsWith("<h3"))h=`<h3>👥 Совместный вылет</h3>`+h;
+ if(!h.includes('class="h3"')&&!h.startsWith("<h3"))h=`<h3>👥 Совместный вылет</h3>`+h+`<small style="display:block;text-align:right;opacity:.5">версия ${window.SH_VER||""}</small>`;
  if(mine&&h===drawUI.h)return void upNote();const ae=document.activeElement;if(mine&&!force&&ae&&ae.tagName=="INPUT"&&ae.closest(".coW"))return void upNote();
  drawUI.h=h;modal(`<div class="coW">${h}</div>`);upNote()}
 function upNote(){const n=$("#coNt");if(n)n.textContent=CO.note||""}
 CO.nick=v=>{nick=cleanN(v);try{localStorage.setItem(NK,nick)}catch(e){}if(CO.room)me({n:nick})};
 CO.set=p=>{if(p.sx!=null){p.sx=p.sx?1:0;if(!opn(MP.lv|0,p.sx))p.lv=0}me(p);CO.note="";drawUI(1)};
-CO.create=async()=>{const n=$("#coN");if(n)CO.nick(n.value);let c="";for(let i=0;i<5;i++)c+=AB[Math.random()*AB.length|0];
- try{try{await joinCode(c,1)}catch(e){if(!(e&&e.type=="unavailable-id"))throw e;c="";for(let i=0;i<5;i++)c+=AB[Math.random()*AB.length|0];await joinCode(c,1)}let lv=typeof curLv=="function"?Math.min(9,curLv()):0;while(lv>0&&!opn(lv,0))lv--;me({lv,sx:0,df:DF,go:0});CO.note=""}catch(e){CO.note=e&&e.type&&e.type!="unavailable-id"?"Нет связи с сервером онлайна. Проверь интернет и попробуй ещё раз.":"Не удалось создать вылет. Попробуй ещё раз."}drawUI(1)};
+CO.create=async()=>{const n=$("#coN");if(n)CO.nick(n.value);let c="";for(let i=0;i<4;i++)c+=AB[Math.random()*AB.length|0];
+ try{try{await joinCode(c,1)}catch(e){if(!(e&&e.type=="unavailable-id"))throw e;c="";for(let i=0;i<4;i++)c+=AB[Math.random()*AB.length|0];await joinCode(c,1)}let lv=typeof curLv=="function"?Math.min(9,curLv()):0;while(lv>0&&!opn(lv,0))lv--;me({lv,sx:0,df:DF,go:0});CO.note=""}catch(e){CO.note=e&&e.type&&e.type!="unavailable-id"?"Нет связи с сервером онлайна. Проверь интернет и попробуй ещё раз.":"Не удалось создать вылет. Попробуй ещё раз."}drawUI(1)};
 CO.join=async v=>{const n=$("#coN");if(n)CO.nick(n.value);const c=String(v||"").toLowerCase().replace(/[^a-z0-9]/g,"");
- if(c.length!=5){CO.note="Код — это 5 символов.";return upNote()}
- CO.note="Ищу вылет "+c.toUpperCase()+"…";upNote();try{await joinCode(c,0);CO.note="";drawUI(1);setTimeout(()=>{if(CO.room&&!CO.host&&CO.code==c&&!hostP()){CO.note="Вылет с таким кодом не найден.";leave().then(()=>{drawUI(1)})}},7000)}catch(e){CO.note=e&&e.type=="peer-unavailable"?"Вылет с таким кодом не найден. Проверь код: друг должен держать окно вылета открытым.":e&&e.type?"Нет связи с другом. Проверь интернет и попробуй ещё раз.":"Не удалось подключиться.";CO.room=null;drawUI(1)}};
+ if(c.length!=4&&c.length!=5){CO.note="Код — это 4 цифры.";return upNote()}
+ CO.note="Ищу вылет "+c.toUpperCase()+"…";upNote();try{await joinCode(c,0);CO.note="";drawUI(1);setTimeout(()=>{if(CO.room&&!CO.host&&CO.code==c&&!hostP()){CO.note="Друг не отвечает 25 с. Проверь, что у вас обоих открыт вылет и одна версия игры (внизу окна).";leave().then(()=>{drawUI(1)})}},25000)}catch(e){CO.note=e&&e.type=="peer-unavailable"?"Вылет не найден (старая версия игры — обнови страницу).":e&&e.type?"Нет связи с другом. Проверь интернет и попробуй ещё раз.":"Не удалось подключиться.";CO.room=null;drawUI(1)}};
 CO.quit=async()=>{await leave();CO.note="";drawUI(1)};
 CO.copy=()=>{const t=CO.lobby&&CO.lobby.pj?`Летим вместе в «Покоритель небес»! Открой игру → кнопка «👥 Вместе» → «Присоединиться» → код ${CO.code.toUpperCase()}`:`Летим вместе в «Покоритель небес»! Открой игру: ${LINK} → кнопка «👥 Вместе» → код ${CO.code.toUpperCase()}`;
  const done=()=>{CO.note="Приглашение скопировано!";upNote()};try{navigator.clipboard.writeText(t).then(done,()=>{prompt("Скопируй приглашение:",t)})}catch(e){prompt("Скопируй приглашение:",t)}};
@@ -6678,10 +6678,20 @@ Q7J2.push(["Финал: истинная форма","tru"]);
   if(navigator.share){navigator.share({title:"Покоритель небес",text:txt,url:u}).then(()=>note("Приглашение отправлено!"),e=>{if(e&&e.name=="AbortError")return;copy(u).then(()=>note("Ссылка скопирована — отправь её другу"),()=>prompt("Скопируй ссылку:",u))});return}
   copy(txt+" "+u).then(()=>note("Ссылка скопирована — отправь её другу"),()=>prompt("Скопируй ссылку:",u))};
  /* открыли по ссылке-приглашению — сами заходим в вылет */
- const m=/[#&]v=([A-Za-z0-9]{5})/.exec(location.hash);if(!m)return;const code=m[1].toLowerCase();
+ const m=/[#&]v=([A-Za-z0-9]{4,5})/.exec(location.hash);if(!m)return;const code=m[1].toLowerCase();
  try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}
  let n=0;const go=()=>{n++;if(n>60)return;if(!CO.lobby||typeof G=="undefined"){setTimeout(go,500);return}
   try{if(G&&gm.style.display=="block"){setTimeout(go,1000);return}const b=document.getElementById("coB");if(b)b.click();setTimeout(()=>{try{CO.join(code)}catch(e){}},300)}catch(e){setTimeout(go,500)}};
  setTimeout(go,800)})();
 </script>
-</body></html>
+<script>/* v77: цифровой код из 4 цифр, версия игры, автообновление старой страницы */
+window.SH_VER="77";
+(function(){try{if(window.SH_MQROOM&&window.CO){CO.rm=Promise.resolve(SH_MQROOM);CO.lobby=SH_MQROOM}}catch(e){}
+ if(!/^https?:/.test(location.protocol))return;
+ const chk=()=>{fetch("version.txt?"+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{t=(t||"").trim();
+  if(!/^\d+$/.test(t)||+t<=+window.SH_VER)return;
+  let k="shvr"+t;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1")}catch(e){}
+  if(window.CO&&CO.run&&typeof G!="undefined"&&G&&!G.over)return; /* не рвём идущий бой */
+  location.replace(location.pathname+"?v="+t+location.hash)}).catch(()=>{})};
+ chk();setInterval(chk,120000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)chk()})})();
+</script></body></html>
