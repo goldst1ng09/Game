@@ -6817,4 +6817,206 @@ Q7J2.push(["Финал: обманка","fake"]);
 {const _t=Q7S.tru;Q7S.tru=(A,Z,dt)=>{const f=!Z.a;_t(A,Z,dt);if(f&&Z.a&&A.M0){A.mh=Math.round(A.M0*.3*3);A.hp=A.mh}}}
 
 </script>
+<script>
+/* v84: истинная форма — атаки света: всё из света, без надписей с названиями, честные (от всего можно увернуться), +5 новых атак */
+window.SH_VER="84";
+/* ===================== набор световых спрайтов ===================== */
+let L4S=null;
+function l4Mk(w,h,f){const c=document.createElement("canvas");c.width=w;c.height=h;f(c.getContext("2d"),w,h);return c}
+function l4Spr(){if(L4S)return L4S;const S={};
+ S.orb=l4Mk(128,128,(g)=>{const r=g.createRadialGradient(64,64,0,64,64,64);r.addColorStop(0,"rgba(255,255,255,1)");r.addColorStop(.1,"rgba(255,253,240,1)");r.addColorStop(.22,"rgba(255,232,170,.8)");r.addColorStop(.45,"rgba(255,180,110,.28)");r.addColorStop(.7,"rgba(255,120,120,.08)");r.addColorStop(1,"rgba(255,90,110,0)");g.fillStyle=r;g.fillRect(0,0,128,128)});
+ S.halo=l4Mk(128,128,(g)=>{const r=g.createRadialGradient(64,64,0,64,64,64);r.addColorStop(0,"rgba(255,240,205,.6)");r.addColorStop(.35,"rgba(255,200,140,.22)");r.addColorStop(.7,"rgba(255,140,130,.06)");r.addColorStop(1,"rgba(255,120,120,0)");g.fillStyle=r;g.fillRect(0,0,128,128)});
+ S.flare=l4Mk(256,256,(g)=>{g.globalCompositeOperation="lighter";g.drawImage(S.halo,64,64,128,128);
+  const ray=(a,L,w,al)=>{g.save();g.translate(128,128);g.rotate(a);const lg=g.createLinearGradient(-L,0,L,0);lg.addColorStop(0,"rgba(255,220,170,0)");lg.addColorStop(.5,"rgba(255,255,255,"+al+")");lg.addColorStop(1,"rgba(255,220,170,0)");g.fillStyle=lg;g.beginPath();g.moveTo(-L,0);g.lineTo(0,-w);g.lineTo(L,0);g.lineTo(0,w);g.closePath();g.fill();g.restore()};
+  ray(0,126,5,1);ray(Math.PI/2,126,5,1);ray(Math.PI/4,70,3,.6);ray(-Math.PI/4,70,3,.6);g.drawImage(S.orb,96,96,64,64)});
+ S.gem=l4Mk(128,64,(g)=>{g.globalCompositeOperation="lighter";g.drawImage(S.halo,0,-32,128,128);g.globalCompositeOperation="source-over";g.shadowColor="rgba(255,220,150,1)";g.shadowBlur=10;
+  const lg=g.createLinearGradient(20,0,112,0);lg.addColorStop(0,"rgba(255,170,110,.85)");lg.addColorStop(.6,"#fff6d8");lg.addColorStop(1,"#ffffff");g.fillStyle=lg;g.beginPath();g.moveTo(112,32);g.lineTo(62,18);g.lineTo(18,32);g.lineTo(62,46);g.closePath();g.fill();g.shadowBlur=0;g.fillStyle="#fff";g.beginPath();g.moveTo(104,32);g.lineTo(64,26);g.lineTo(44,32);g.lineTo(64,38);g.closePath();g.fill()});
+ S.feather=l4Mk(256,72,(g)=>{g.shadowColor="rgba(255,215,150,1)";g.shadowBlur=14;const lg=g.createLinearGradient(10,0,246,0);lg.addColorStop(0,"rgba(255,160,120,0)");lg.addColorStop(.25,"rgba(255,205,150,.55)");lg.addColorStop(.75,"rgba(255,245,220,.95)");lg.addColorStop(1,"#fff");g.fillStyle=lg;
+  g.beginPath();g.moveTo(246,36);g.bezierCurveTo(200,6,90,8,14,30);g.lineTo(34,36);g.lineTo(14,42);g.bezierCurveTo(90,64,200,66,246,36);g.closePath();g.fill();g.shadowBlur=0;
+  g.strokeStyle="rgba(255,255,255,.95)";g.lineWidth=2.4;g.beginPath();g.moveTo(16,36);g.lineTo(244,36);g.stroke();g.strokeStyle="rgba(255,230,180,.55)";g.lineWidth=1;for(let i=0;i<14;i++){const x=40+i*14;g.beginPath();g.moveTo(x,36);g.lineTo(x-16,36-(18-Math.abs(i-7))*1.3);g.moveTo(x,36);g.lineTo(x-16,36+(18-Math.abs(i-7))*1.3);g.stroke()}});
+ S.petal=l4Mk(64,64,(g)=>{g.globalCompositeOperation="lighter";g.drawImage(S.halo,0,0,64,64);g.globalCompositeOperation="source-over";g.shadowColor="rgba(255,190,210,1)";g.shadowBlur=8;const r=g.createRadialGradient(32,30,2,32,32,22);r.addColorStop(0,"#ffffff");r.addColorStop(.6,"#ffe0ea");r.addColorStop(1,"rgba(255,150,185,.9)");g.fillStyle=r;g.beginPath();g.moveTo(32,10);g.quadraticCurveTo(52,30,32,54);g.quadraticCurveTo(12,30,32,10);g.fill()});
+ S.ring=l4Mk(256,256,(g)=>{g.globalCompositeOperation="lighter";for(const[lw,c] of[[22,"rgba(255,150,110,.18)"],[10,"rgba(255,215,150,.55)"],[3.5,"rgba(255,255,255,1)"]]){g.strokeStyle=c;g.lineWidth=lw;g.beginPath();g.arc(128,128,104,0,7);g.stroke()}});
+ return L4S=S}
+function l4D(im,x,y,w,h,rot,al){if(al<=0)return;cx.globalAlpha=Math.min(1,al);if(rot){cx.save();cx.translate(x,y);cx.rotate(rot);cx.drawImage(im,-w/2,-h/2,w,h);cx.restore()}else cx.drawImage(im,x-w/2,y-h/2,w,h)}
+function l4Glow(x,y,r,al){l4D(l4Spr().halo,x,y,r*2,r*2,0,al)}
+function l4Orb(x,y,r,al){l4D(l4Spr().orb,x,y,r*2,r*2,0,al)}
+function l4Flare(x,y,r,rot,al){l4D(l4Spr().flare,x,y,r*2,r*2,rot,al)}
+/* луч света: мягкое золотое свечение, белое ядро, искры бегут по лучу */
+function l4Beam(x,y,a,len,w,al,T,col){if(al<=0)return;const c=col||"255,205,140";cx.save();cx.translate(x,y);cx.rotate(a);cx.globalCompositeOperation="lighter";
+ for(const[k,al2,cc] of[[2.6,.16,c],[1.3,.38,c],[.62,.75,"255,240,210"],[.24,1,"255,255,255"]]){const ww=w*k*(1+.06*Math.sin(T*47+k*9));const lg=cx.createLinearGradient(0,-ww,0,ww);lg.addColorStop(0,"rgba("+cc+",0)");lg.addColorStop(.5,"rgba("+cc+","+al2*al+")");lg.addColorStop(1,"rgba("+cc+",0)");cx.fillStyle=lg;cx.fillRect(0,-ww,len,ww*2)}
+ const S=l4Spr();for(let i=0;i<7;i++){const d=((T*520+i*len/7)%len);l4D(S.flare,d,Math.sin(T*9+i*2)*w*.3,w*1.6,w*1.6,T*2+i,al*.8)}
+ l4D(S.flare,0,0,w*6,w*6,T*1.3,al);cx.restore()}
+/* предупреждающая линия: тонкий золотой след с бегущими бликами */
+function l4Tel(x,y,a,len,p,T){cx.save();cx.globalCompositeOperation="lighter";cx.translate(x,y);cx.rotate(a);const al=.25+.6*p;
+ const lg=cx.createLinearGradient(0,0,len,0);lg.addColorStop(0,"rgba(255,240,200,"+al+")");lg.addColorStop(1,"rgba(255,200,150,0)");cx.strokeStyle=lg;cx.lineWidth=(.8+1.8*p)*u;cx.setLineDash([10*u,8*u]);cx.lineDashOffset=-T*140;cx.beginPath();cx.moveTo(0,0);cx.lineTo(len,0);cx.stroke();cx.setLineDash([]);
+ cx.strokeStyle="rgba(255,180,120,"+.15*p+")";cx.lineWidth=(6+8*p)*u;cx.beginPath();cx.moveTo(0,0);cx.lineTo(len,0);cx.stroke();cx.restore()}
+/* световое кольцо (с разрывом или целое) */
+function l4Ring(x,y,r,a0,a1,w,al){if(al<=0||r<=0)return;cx.save();cx.globalCompositeOperation="lighter";cx.lineCap="round";for(const[k,c,aa] of[[3,"255,160,120",.18],[1.4,"255,220,160",.55],[.45,"255,255,255",1]]){cx.strokeStyle="rgba("+c+","+aa*al+")";cx.lineWidth=w*k;cx.beginPath();cx.arc(x,y,r,a0,a1);cx.stroke()}cx.restore()}
+/* искры света (только для красоты) */
+let L4P=[];function l4Sp(x,y,n,v,c){for(let i=0;i<n;i++){const a=Math.random()*6.283,s=(.3+Math.random())*v*u;L4P.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,t:0,l:.5+Math.random()*.6,r:(2+Math.random()*3)*u,c})}if(L4P.length>260)L4P.splice(0,L4P.length-260)}
+function l4PU(dt){for(const p of L4P){p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.97;p.vy*=.97}L4P=L4P.filter(p=>p.t<p.l)}
+function l4PD(){if(!L4P.length)return;cx.save();cx.globalCompositeOperation="lighter";const S=l4Spr();for(const p of L4P){const a=1-p.t/p.l;l4D(p.c?S.flare:S.orb,p.x,p.y,p.r*(p.c?5:2.4),p.r*(p.c?5:2.4),p.t*3,a)}cx.restore()}
+
+/* ===================== снаряды: всё светом, со шлейфом ===================== */
+tfPD=function(A,T){const S=l4Spr();cx.save();cx.globalCompositeOperation="lighter";cx.lineCap="round";
+ for(const p of A.tb8||[]){if(p.dl>0)continue;const fi=Math.min(1,p.t/.12);p.tr=p.tr||[];p.tr.unshift([p.x,p.y]);if(p.tr.length>7)p.tr.pop();
+  for(let i=1;i<p.tr.length;i++){const k=1-i/p.tr.length;cx.globalAlpha=k*.55*fi;cx.strokeStyle=i<3?"#fff4d8":"#ffb070";cx.lineWidth=Math.max(1,p.r*1.3*k);cx.beginPath();cx.moveTo(p.tr[i-1][0],p.tr[i-1][1]);cx.lineTo(p.tr[i][0],p.tr[i][1]);cx.stroke()}
+  const a=p.ang!=null?p.ang:Math.atan2(p.vy||0,p.vx||1),r=p.r;
+  if(p.ty=="gem"){l4D(S.gem,p.x,p.y,r*6.5,r*3.25,a,fi)}
+  else if(p.ty=="petal"){l4D(S.petal,p.x,p.y,r*4.4,r*4.4,p.rot||0,fi)}
+  else if(p.ty=="star"){l4D(S.flare,p.x,p.y,r*6.5,r*6.5,p.rot||0,fi);l4Orb(p.x,p.y,r*1.6,fi)}
+  else if(p.ty=="feather"){l4D(S.feather,p.x,p.y,r*8,r*2.3,a,fi)}
+  else{l4Orb(p.x,p.y,r*2.4,fi);l4Glow(p.x,p.y,r*4.5,.5*fi)}}
+ cx.restore();l4PD()};
+/* без названий атак */
+{const _s=tfStart;tfStart=function(A,q){const X=_s(A,q);A.tcap=null;return X}}
+{const _t=Q7S.tru;Q7S.tru=(A,Z,dt)=>{_t(A,Z,dt);A.tcap=null;l4PU(dt)}}
+/* поверх основной атаки (<40% HP) — только то, что не требует стоять в определённом месте */
+TFLT.length=0;TFLT.push("galaxy","stars","comets","bounce");
+
+/* ===================== 15 атак: свет вместо красного + честная механика ===================== */
+/* 1. глаза-лучи */
+TF.eyes.d=function(A,X,T){cx.save();cx.globalCompositeOperation="lighter";for(const b of X.V){if(b.t<0||b.x==null)continue;const p=Math.min(1,b.t);l4Flare(b.x,b.y,(22+18*p)*u,T*2,.9);
+  if(b.t<1){l4Tel(b.x,b.y,b.a,2400,b.t>.72?1:p*.7,T)}else{const f=Math.min(1,(1.3-b.t)*6);l4Beam(b.x,b.y,b.a,2400,9*u,f,T);if(!b.sp){b.sp=1;l4Sp(b.x,b.y,10,160,1)}}}cx.restore()};
+/* 2. галактика: в ядре вращается световая мандала */
+TF.galaxy.d=function(A,X,T){const c=tfCore(A),a=Math.min(1,X.t/.4)*Math.min(1,Math.max(0,(4.6-X.t)/.4));cx.save();cx.globalCompositeOperation="lighter";l4Flare(c[0],c[1],70*u,X.th,a);l4Flare(c[0],c[1],46*u,-X.th*1.6,a*.8);
+ for(let i=0;i<X.n;i++){const an=X.th+i/X.n*6.283;l4Orb(c[0]+Math.cos(an)*34*u,c[1]+Math.sin(an)*34*u,9*u,a)}cx.restore()};
+/* 3. перья света вокруг самолёта */
+TF.feathers.d=function(A,X,T){const S=l4Spr();cx.save();cx.globalCompositeOperation="lighter";for(const f of X.F){if(f.go||f.x==null)continue;
+  if(f.lk)l4Tel(f.x,f.y,f.a,900,1,T);l4Glow(f.x,f.y,(f.lk?30:20)*u,.8);l4D(S.feather,f.x,f.y,60*u,17*u,f.a,1)}cx.restore()};
+/* 4. затмение: тьма и круг света, в котором можно спрятаться */
+TF.eclipse.d=function(A,X,T){const a=Math.min(1,X.t/1)*Math.min(1,Math.max(0,(6.9-X.t)/.5));cx.save();cx.beginPath();cx.rect(-10,-10,W+20,H+20);cx.arc(X.mx,X.my,X.R,0,7,true);cx.fillStyle="rgba(3,0,6,"+.86*a+")";cx.fill("evenodd");
+ cx.globalCompositeOperation="lighter";const g=cx.createRadialGradient(X.mx,X.my,0,X.mx,X.my,X.R);g.addColorStop(0,"rgba(255,245,215,"+.16*a+")");g.addColorStop(1,"rgba(255,200,140,"+.05*a+")");cx.fillStyle=g;cx.beginPath();cx.arc(X.mx,X.my,X.R,0,7);cx.fill();
+ /* луч сверху в круг */
+ const lg=cx.createLinearGradient(X.mx,0,X.mx,X.my);lg.addColorStop(0,"rgba(255,230,180,0)");lg.addColorStop(1,"rgba(255,240,200,"+.22*a+")");cx.fillStyle=lg;cx.beginPath();cx.moveTo(X.mx-X.R*.5,0);cx.lineTo(X.mx+X.R*.5,0);cx.lineTo(X.mx+X.R,X.my);cx.lineTo(X.mx-X.R,X.my);cx.closePath();cx.fill();
+ l4Ring(X.mx,X.my,X.R,0,7,3*u,a);for(let i=0;i<8;i++){const an=T*.9+i/8*6.283;l4Flare(X.mx+Math.cos(an)*X.R,X.my+Math.sin(an)*X.R,9*u,T,a*.9)}
+ if(X.t<1.4){cx.globalCompositeOperation="source-over";cx.globalAlpha=a*(.6+.4*Math.sin(T*12));cx.fillStyle="#fff6dc";cx.font="900 "+(14*u|0)+"px Trebuchet MS,sans-serif";cx.textAlign="center";cx.fillText("В СВЕТ!",X.mx,X.my-X.R-12*u)}cx.restore()};
+/* 5. зеркало: безопасные осколки ближе к игроку, предупреждение дольше */
+{const _s=TF.mirror.s;TF.mirror.s=function(A,X){_s(A,X);for(const g of X.Rg){let sx=0,sy=0;for(const p of g.P){sx+=p[0];sy+=p[1]}g.cx=sx/g.P.length;g.cy=sy/g.P.length}}}
+TF.mirror.u=function(A,X,dt){const sig=()=>{let m=0;X.Ln.forEach((l,i)=>{if(G.x*l[0]+G.y*l[1]-l[2]>=0)m|=1<<i});return m};X.rt-=dt;
+ if(X.rt<=0&&X.r<3){X.r++;if(X.r<3){const me=sig(),C=X.Rg.filter(g=>g.m!=me).sort((a,b)=>Math.hypot(a.cx-G.x,a.cy-G.y)-Math.hypot(b.cx-G.x,b.cy-G.y)),ns=Math.max(2,Math.floor(X.Rg.length/3));
+   const pool=C.filter(g=>g.cy>H*.3).slice(0,ns+1),safe=tfShuffle(pool.length?pool:C).slice(0,ns).map(g=>g.m);X.dg=X.Rg.filter(g=>!safe.includes(g.m)).map(g=>g.m);X.tel=[1.25,1.1,1][X.r];X.rt=X.tel+.35;X.ft=X.tel;X.f=0;sMark()}}
+ if(X.r<3&&X.dg){X.ft-=dt;if(X.ft<=0&&!X.f){X.f=1;sf(t=>nz(t,.3,.35,3200,exb));G.shk=Math.max(G.shk||0,.5);if(X.dg.includes(sig()))tfHit(A);
+   for(const g of X.Rg)if(X.dg.includes(g.m)){l4Sp(g.cx,g.cy,6,120,1);for(let i=0;i<5;i++){const p=g.P[Math.random()*g.P.length|0],q=g.P[Math.random()*g.P.length|0];X.sh.push({x:(p[0]+q[0])/2,y:(p[1]+q[1])/2,vx:(Math.random()-.5)*160*u,vy:(Math.random()-.5)*160*u,r:Math.random()*6,s:(4+Math.random()*7)*u,t:0})}}}}
+ for(const s of X.sh){s.t+=dt;s.x+=s.vx*dt;s.y+=s.vy*dt;s.vy+=200*u*dt;s.r+=dt*6}X.sh=X.sh.filter(s=>s.t<.9);X.done=X.r>=3&&!X.sh.length};
+TF.mirror.d=function(A,X,T){cx.save();const ap=Math.min(1,X.t/.4);for(const g of X.Rg){const dg=X.dg&&X.dg.includes(g.m)&&X.r<3;tfPoly(g.P);
+  if(dg&&!X.f){const p=1-X.ft/X.tel,fl=.5+.5*Math.sin(T*(10+18*p));cx.globalCompositeOperation="lighter";cx.fillStyle="rgba(255,190,120,"+(.05+.22*p*fl)+")";cx.fill();cx.globalCompositeOperation="source-over"}
+  else if(dg&&X.f&&X.rt>0){cx.globalCompositeOperation="lighter";cx.fillStyle="rgba(255,245,220,"+Math.max(0,X.rt/.35)*.75+")";cx.fill();cx.globalCompositeOperation="source-over"}
+  else if(!dg&&X.dg&&X.r<3){cx.fillStyle="rgba(0,0,0,"+.25*ap+")";cx.fill();l4Glow(g.cx,g.cy,30*u,.35+.15*Math.sin(T*6))}}
+ cx.globalCompositeOperation="lighter";cx.lineJoin="round";for(const[lw,c] of[[9,"rgba(255,170,120,.18)"],[3.5,"rgba(255,225,170,.6)"],[1.4,"rgba(255,255,255,.95)"]]){cx.strokeStyle=c;cx.lineWidth=lw*u;cx.globalAlpha=ap;for(const l of X.Ln){const nx=l[0],ny=l[1],c0=l[2],px=nx*c0,py=ny*c0;cx.beginPath();cx.moveTo(px-ny*2000,py+nx*2000);cx.lineTo(px+ny*2000,py-nx*2000);cx.stroke()}}
+ const S=l4Spr();for(const s of X.sh){cx.globalAlpha=1-s.t/.9;l4D(S.gem,s.x,s.y,s.s*3,s.s*1.5,s.r,1-s.t/.9)}cx.restore()};
+/* 6. сердце: кольца света, разрыв всегда достижим (рядом и в пределах экрана) */
+TF.heart.u=function(A,X,dt){const c=tfCore(A);
+ while(X.i<X.B.length&&X.t>=X.B[X.i]){if(X.i%2==0){const d=Math.max(80*u,Math.hypot(G.x-c[0],G.y-c[1])),pa=Math.atan2(G.y-c[1],G.x-c[0]);let best=null;
+   for(let k=0;k<12;k++){const ga=pa+(Math.random()<.5?-1:1)*(.22+Math.random()*.28),gx=c[0]+Math.cos(ga)*d,gy=c[1]+Math.sin(ga)*d;if(gx>34*u&&gx<W-34*u&&gy<H-30*u&&gy>c[1]+20*u){best=ga;break}}
+   X.ga=best==null?pa:best}
+  X.R.push({x:c[0],y:c[1],r:20*u,ga:X.ga,gw:.8});X.i++;A.tfP=1;sf(t=>{nt(58,t,.35,"sine",.6,exb,32);nt(116,t,.2,"triangle",.2,exb,50)});G.shk=Math.max(G.shk||0,.35);l4Sp(c[0],c[1],8,180,1)}
+ for(const q of X.R){q.r+=170*u*dt;const d=Math.hypot(G.x-q.x,G.y-q.y);if(Math.abs(d-q.r)<6*u){const a=Math.atan2(G.y-q.y,G.x-q.x),df=Math.abs(Math.atan2(Math.sin(a-q.ga),Math.cos(a-q.ga)));if(df>q.gw/2)tfHit(A)}}
+ X.R=X.R.filter(q=>q.r<Math.hypot(W,H)*1.1);X.done=X.i>=X.B.length&&!X.R.length};
+TF.heart.d=function(A,X,T){const c=tfCore(A);cx.save();cx.globalCompositeOperation="lighter";l4Flare(c[0],c[1],(40+40*(A.tfP||0))*u,T*.7,.5+.5*(A.tfP||0));
+ for(const q of X.R){const a0=q.ga+q.gw/2,a1=q.ga-q.gw/2+6.283;l4Ring(q.x,q.y,q.r,a0,a1,4*u,1);for(const e of[a0,a1]){l4Flare(q.x+Math.cos(e)*q.r,q.y+Math.sin(e)*q.r,12*u,T*3,1)}
+  /* мягкая подсветка разрыва */ const gx=q.x+Math.cos(q.ga)*q.r,gy=q.y+Math.sin(q.ga)*q.r;l4Glow(gx,gy,22*u,.25)}cx.restore()};
+/* 7. струны света */
+TF.harp.d=function(A,X,T){cx.save();cx.lineCap="round";cx.globalCompositeOperation="lighter";const ap=Math.min(1,X.t/.4)*Math.min(1,Math.max(0,(4.5-X.t)/.3)),y0=H*.26;
+ for(let s=0;s<X.N;s++){const x=W*(s+.5)/X.N;let st=0,w=14;for(const p of X.P)if(p.s==s){const d=X.t-p.t0;if(d>=0&&d<.62)st=Math.max(st,d/.62);if(d>=.62&&d<.92){st=2;w=p.w||14}}
+  if(st==2){cx.beginPath();for(let i=0;i<=28;i++){const y=y0+(H-y0)*i/28,o=Math.sin(i*.9+T*60)*w*.45*u*Math.sin(i/28*Math.PI);cx.lineTo(x+o,y)}
+   for(const[lw,c,al] of[[w*2.6,"255,160,120",.16],[w*1.1,"255,215,160",.5],[w*.35,"255,250,235",.95]]){cx.globalAlpha=ap;cx.strokeStyle="rgba("+c+","+al+")";cx.lineWidth=lw*u;cx.stroke()}if(Math.random()<.3)l4Sp(x,y0+Math.random()*(H-y0),1,60,1)}
+  else{const tr=st>0?Math.sin(T*70)*2.5*st*u:0;cx.globalAlpha=ap;for(const[lw,al] of[[6,.1+.25*st],[1.4+1.4*st,.45+.5*st]]){cx.strokeStyle="rgba(255,"+(240-40*st|0)+","+(210-60*st|0)+","+al+")";cx.lineWidth=lw*u;cx.beginPath();cx.moveTo(x,y0);cx.quadraticCurveTo(x+tr,(y0+H)/2,x,H);cx.stroke()}}
+  l4Flare(x,y0,(9+8*Math.min(1,st))*u,T*2+s,ap)}
+ cx.globalAlpha=ap;cx.strokeStyle="rgba(255,230,170,.75)";cx.lineWidth=2.4*u;cx.beginPath();cx.moveTo(W*.5/X.N,y0);cx.quadraticCurveTo(W/2,y0-26*u,W*(X.N-.5)/X.N,y0);cx.stroke();cx.restore()};
+/* 8. чёрная звезда: тёмное ядро в кольцах света */
+TF.well.d=function(A,X,T){const a=Math.min(1,X.t/.6)*(X.t>4.6?0:1);if(a<=0)return;const R=(26+4*Math.sin(T*8))*u*a;cx.save();cx.globalCompositeOperation="lighter";l4Glow(X.x,X.y,R*4.5,.8*a);
+ for(let i=0;i<3;i++){cx.save();cx.translate(X.x,X.y);cx.rotate(T*(.8+i*.5)*(i%2?-1:1));cx.scale(1,.42+i*.12);l4Ring(0,0,R*(1.5+i*.55),0,7,(2.6-i*.5)*u,a*(.9-i*.2));cx.restore()}
+ cx.globalCompositeOperation="source-over";cx.globalAlpha=1;cx.fillStyle="#000";cx.beginPath();cx.arc(X.x,X.y,R,0,7);cx.fill();l4Ring(X.x,X.y,R,0,7,1.8*u,a);cx.restore()};
+/* 10. шахматы: клетки заряжаются светом и вспыхивают столбом */
+TF.chess.d=function(A,X,T){if(X.r<0||X.r>=4)return;cx.save();const cw=W/X.C,ch=(H-X.y0)/X.R,on=X.ft<=0,p=on?1:1-X.ft/X.tel;cx.globalCompositeOperation="lighter";
+ for(let r=0;r<X.R;r++)for(let c=0;c<X.C;c++){const x=c*cw,y=X.y0+r*ch,dg=(c+r)%2==X.par;
+  if(dg){if(on){const lg=cx.createLinearGradient(x,0,x+cw,0);lg.addColorStop(0,"rgba(255,190,130,.25)");lg.addColorStop(.5,"rgba(255,250,235,.85)");lg.addColorStop(1,"rgba(255,190,130,.25)");cx.fillStyle=lg;cx.fillRect(x,y,cw,ch);l4Flare(x+cw/2,y+ch/2,cw*.5,T*4,.8)}
+   else{cx.fillStyle="rgba(255,200,140,"+(.04+.16*p*(.5+.5*Math.sin(T*(8+18*p))))+")";cx.fillRect(x,y,cw,ch);cx.strokeStyle="rgba(255,235,190,"+(.25+.6*p)+")";cx.lineWidth=(1+1.5*p)*u;cx.strokeRect(x+4*u,y+4*u,cw-8*u,ch-8*u);l4Flare(x+cw/2,y+ch/2,(8+16*p)*u,T*3,.4+.6*p)}}
+  else{cx.strokeStyle="rgba(255,235,200,.12)";cx.lineWidth=1*u;cx.strokeRect(x,y,cw,ch)}}cx.restore()};
+/* 11. двойник: силуэт из света */
+function l4Ship(x,y,al){cx.save();cx.translate(x,y);cx.globalCompositeOperation="lighter";l4Glow(0,0,34*u,al*.9);const k=u;cx.globalAlpha=al;
+ const g=cx.createLinearGradient(0,-17*k,0,13*k);g.addColorStop(0,"#ffffff");g.addColorStop(1,"rgba(255,190,130,.7)");cx.fillStyle=g;cx.beginPath();cx.moveTo(0,-17*k);cx.lineTo(5*k,-4*k);cx.lineTo(17*k,7*k);cx.lineTo(5*k,6*k);cx.lineTo(3*k,13*k);cx.lineTo(-3*k,13*k);cx.lineTo(-5*k,6*k);cx.lineTo(-17*k,7*k);cx.lineTo(-5*k,-4*k);cx.closePath();cx.fill();cx.restore()}
+TF.twin.d=function(A,X,T){if(X.x==null)return;const a=Math.min(1,X.t/.6)*Math.min(1,Math.max(0,(7-X.t)/.4));(X.gh||[]).forEach((p,i)=>{if(i%2)return;l4Ship(p[0],p[1],a*.22*(1-i/8))});l4Ship(X.x,X.y,a);cx.save();cx.globalCompositeOperation="lighter";l4Flare(X.x,X.y+14*u,14*u,T*5,a);cx.restore()};
+/* 12. кометы света */
+TF.comets.d=function(A,X,T){cx.save();cx.lineCap="round";for(const c of X.C){if(c.x==null)continue;if(c.lk&&!c.go)l4Tel(c.x,c.y,c.la,1200,1,T);
+  cx.globalCompositeOperation="lighter";const tr=c.tr||[];for(let i=1;i<tr.length;i++){const k=1-i/tr.length;cx.globalAlpha=k*.85;cx.strokeStyle=i<4?"#fffaf0":i<8?"#ffd9a0":"#ff9a80";cx.lineWidth=(14*k+1)*u;cx.beginPath();cx.moveTo(tr[i-1][0],tr[i-1][1]);cx.lineTo(tr[i][0],tr[i][1]);cx.stroke()}
+  l4Flare(c.x,c.y,30*u,T*4,1);l4Orb(c.x,c.y,14*u,1)}cx.restore()};
+/* 13. печать: круг света, вращение меняется плавно */
+TF.seal.u=function(A,X,dt){const t=X.t,w=t<3.1?1.1:t<3.9?1.1-2.45*tfE((t-3.1)/.8):-1.35;
+ if(t>1.4&&t<5.6){X.ph+=w*dt;for(let i=0;i<4;i++){const a=X.ph+i*Math.PI/2;if(ibSeg(G.x,G.y,X.x,X.y,X.x+Math.cos(a)*X.R,X.y+Math.sin(a)*X.R)<6*u)tfHit(A)}}else if(t<=1.4)X.ph+=.4*dt;
+ if(t>.9&&t<5.6&&Math.abs(Math.hypot(G.x-X.x,G.y-X.y)-X.R)<6*u)tfHit(A);
+ if(t>=5.6&&!X.b){X.b=1;sTw();l4Sp(X.x,X.y,14,200,1);for(let i=0;i<16;i++){const a=i/16*6.283;tfShot(A,{ty:"gem",x:X.x+Math.cos(a)*X.R,y:X.y+Math.sin(a)*X.R,vx:Math.cos(a)*120*u,vy:Math.sin(a)*120*u,r:4*u})}}X.done=t>6};
+TF.seal.d=function(A,X,T){if(X.t>5.6)return;const p=Math.min(1,X.t/.9);cx.save();cx.translate(X.x,X.y);cx.lineCap="round";cx.globalCompositeOperation="lighter";
+ if(X.t<.9){cx.strokeStyle="rgba(255,235,190,.8)";cx.lineWidth=2*u;cx.beginPath();cx.arc(0,0,X.R,-Math.PI/2,-Math.PI/2+6.283*p);cx.stroke()}else l4Ring(0,0,X.R,0,7,3.4*u,1);
+ cx.rotate(T*.3);cx.strokeStyle="rgba(255,225,160,"+.45*p+")";cx.lineWidth=1.3*u;cx.beginPath();for(let i=0;i<=6;i++){const a=i/6*6.283*2;cx.lineTo(Math.cos(a)*X.R*.9,Math.sin(a)*X.R*.9)}cx.stroke();cx.beginPath();cx.arc(0,0,X.R*.84,0,7);cx.stroke();
+ cx.fillStyle="rgba(255,240,205,"+.9*p+")";cx.shadowColor="#ffcf80";cx.shadowBlur=8*u;cx.font="900 "+(10*u|0)+"px Trebuchet MS,sans-serif";cx.textAlign="center";cx.textBaseline="middle";const RU="ᚠᚢᚦᚨᚱᚲᚷᚹᚺᚾᛁᛃ";for(let i=0;i<12;i++){const a=i/12*6.283;cx.fillText(RU[i],Math.cos(a)*X.R*.76,Math.sin(a)*X.R*.76)}cx.shadowBlur=0;cx.rotate(-T*.3);
+ for(let i=0;i<4;i++){const a=X.ph+i*Math.PI/2;if(X.t<1.4)l4Tel(0,0,a,X.R,p*.8,T);else l4Beam(0,0,a,X.R,5.5*u,1,T)}
+ l4Flare(0,0,30*u,T,1);cx.restore()};
+/* 15. взгляд: прицел замирает перед выстрелом, луч поворачивается медленно — от него можно уйти */
+TF.gaze.u=function(A,X,dt){const c=tfCore(A),T=performance.now()/1000;A.tfB=Math.min(1,(A.tfB||0)+dt*2);A.tfP=Math.min(1,X.t/1.25);A.tfO=1;
+ const w=Math.atan2(G.y-c[1],G.x-c[0]),d=Math.atan2(Math.sin(w-X.a),Math.cos(w-X.a)),rt=X.t<.8?3:X.t<1.25?0:.2;X.a+=IBC_(d,-rt*dt,rt*dt);
+ if(X.t>=1.25&&!X.on){X.on=1;sBoom("boss");G.shk=Math.max(G.shk||0,1);G.fl=Math.max(G.fl||0,.15);l4Sp(c[0],c[1],16,260,1)}
+ if(X.on&&X.t<3.6){if(ibSeg(G.x,G.y,c[0],c[1],c[0]+Math.cos(X.a)*2400,c[1]+Math.sin(X.a)*2400)<11*u)tfHit(A);G.shk=Math.max(G.shk||0,.2);
+  X.k-=dt;if(X.k<=0){X.k=1;const L=tfEyes();for(let i=0;i<2&&L.length;i++){const e=L[Math.random()*L.length|0],q=tfEyeP(e,T);if(Math.hypot(q[0]-G.x,q[1]-G.y)<140*u)continue;const b=Math.atan2(G.y-q[1],G.x-q[0]);tfShot(A,{ty:"orb",x:q[0],y:q[1],vx:Math.cos(b)*130*u,vy:Math.sin(b)*130*u,r:4.4*u})}}}
+ X.done=X.t>3.9};
+TF.gaze.d=function(A,X,T){const c=tfCore(A);cx.save();cx.globalCompositeOperation="lighter";
+ if(X.t<1.25){const p=X.t/1.25;l4Tel(c[0],c[1],X.a,2400,X.t>.8?1:p,T);l4Flare(c[0],c[1],(30+70*p)*u,T*2,.9);for(let i=0;i<3;i++){const an=T*3+i*2.094,r=(60-50*p)*u;l4Orb(c[0]+Math.cos(an)*r,c[1]+Math.sin(an)*r,6*u,p)}}
+ else if(X.t<3.6){const f=Math.min(1,(X.t-1.25)*6)*Math.min(1,(3.6-X.t)*4);l4Beam(c[0],c[1],X.a,2400,24*u,f,T);l4Flare(c[0],c[1],90*u,T*.8,f)}cx.restore()};
+
+/* ===================== 5 новых атак ===================== */
+/* 16. Столпы света: под самолётом вспыхивает круг, через миг сверху бьёт столп */
+TF.pillars={s(A,X){X.n=0;X.N=A.hp<A.mh*.5?7:6;X.P=[];sMagic()},
+ u(A,X,dt){if(X.n<X.N&&X.t>=.3+X.n*.55){X.n++;X.P.push({x:IBC_(G.x,30*u,W-30*u),y:IBC_(G.y,H*.32,H-20*u),t:0,R:46*u});sMark()}
+  for(const p of X.P){p.t+=dt;if(p.t>=.95&&!p.f){p.f=1;sZap();G.shk=Math.max(G.shk||0,.35);l4Sp(p.x,p.y,10,200,1)}if(p.t>=.95&&p.t<1.2&&tfIn(p.x,p.y,p.R))tfHit(A)}
+  X.P=X.P.filter(p=>p.t<1.5);X.done=X.n>=X.N&&!X.P.length},
+ d(A,X,T){cx.save();cx.globalCompositeOperation="lighter";for(const p of X.P){if(p.t<.95){const q=p.t/.95;l4Ring(p.x,p.y,p.R*(1.6-.6*tfE(q)),0,7,(1.5+2*q)*u,.4+.6*q);
+   cx.save();cx.translate(p.x,p.y);cx.rotate(T*1.5);cx.strokeStyle="rgba(255,235,190,"+.6*q+")";cx.lineWidth=1.2*u;cx.beginPath();for(let i=0;i<=5;i++){const a=i/5*6.283*2;cx.lineTo(Math.cos(a)*p.R*.8,Math.sin(a)*p.R*.8)}cx.stroke();cx.restore();
+   const lg=cx.createLinearGradient(0,0,0,p.y);lg.addColorStop(0,"rgba(255,230,180,0)");lg.addColorStop(1,"rgba(255,235,200,"+.18*q+")");cx.fillStyle=lg;cx.fillRect(p.x-p.R*.25,0,p.R*.5,p.y)}
+  else{const f=Math.max(0,1-(p.t-.95)/.55),w=p.R*(1+.15*Math.sin(T*50));for(const[k,c,al] of[[1.25,"255,170,120",.25],[.8,"255,225,170",.6],[.32,"255,255,255",1]]){const lg=cx.createLinearGradient(p.x-w*k,0,p.x+w*k,0);lg.addColorStop(0,"rgba("+c+",0)");lg.addColorStop(.5,"rgba("+c+","+al*f+")");lg.addColorStop(1,"rgba("+c+",0)");cx.fillStyle=lg;cx.fillRect(p.x-w*k,0,w*k*2,p.y)}
+   l4Flare(p.x,p.y,p.R*2.2*f+10*u,T,f);l4Ring(p.x,p.y,p.R*(1+(p.t-.95)*2),0,7,3*u,f)}}cx.restore()}};
+/* 17. Призма: кристалл раскладывает свет на радужные лучи, веер медленно качается */
+TF.prism={s(A,X){const p=tfFar(150*u);X.x=IBC_(p[0],W*.3,W*.7);X.y=IBC_(p[1],H*.45,H*.6);X.n=6;X.a=Math.random()*6.283;X.on=0;sDream()},
+ u(A,X,dt){const t=X.t;if(t>1.1&&t<5.6){X.a+=(.16+.42*Math.cos((t-1.1)*1.35))*dt;if(!X.on){X.on=1;sZap();l4Sp(X.x,X.y,14,220,1);G.shk=Math.max(G.shk||0,.4)}
+   for(let i=0;i<X.n;i++){const a=X.a+i/X.n*6.283;if(ibSeg(G.x,G.y,X.x+Math.cos(a)*22*u,X.y+Math.sin(a)*22*u,X.x+Math.cos(a)*1400,X.y+Math.sin(a)*1400)<8*u)tfHit(A)}}
+  else if(t<=1.1)X.a+=.12*dt;
+  if(t>.4&&t<5.6&&tfIn(X.x,X.y,18*u))tfHit(A);X.done=t>6},
+ d(A,X,T){const t=X.t,ap=Math.min(1,t/.4)*Math.min(1,Math.max(0,(6-t)/.4)),C=["255,90,110","255,170,80","255,235,120","120,255,170","110,190,255","200,130,255"];cx.save();cx.globalCompositeOperation="lighter";
+  const c=tfCore(A);if(t>.4&&t<5.6){const f=Math.min(1,(t-.4)*3);const an=Math.atan2(X.y-c[1],X.x-c[0]);l4Beam(c[0],c[1],an,Math.hypot(X.x-c[0],X.y-c[1]),7*u,f*ap,T)}
+  for(let i=0;i<X.n;i++){const a=X.a+i/X.n*6.283;if(t<1.1)l4Tel(X.x,X.y,a,1400,t/1.1,T);else if(t<5.6)l4Beam(X.x,X.y,a,1400,7*u,ap,T,C[i])}
+  cx.save();cx.translate(X.x,X.y);cx.rotate(T*.8);const R=20*u;l4Glow(0,0,R*3,.9*ap);cx.globalCompositeOperation="source-over";cx.globalAlpha=ap;const g=cx.createLinearGradient(-R,-R,R,R);g.addColorStop(0,"#ffffff");g.addColorStop(.5,"#ffe8c8");g.addColorStop(1,"#c8e8ff");cx.fillStyle=g;cx.beginPath();for(let i=0;i<6;i++){const a=i/6*6.283;cx.lineTo(Math.cos(a)*R*(i%2?.62:1),Math.sin(a)*R*(i%2?.62:1))}cx.closePath();cx.fill();cx.strokeStyle="rgba(255,255,255,.9)";cx.lineWidth=1.4*u;cx.stroke();cx.restore();
+  l4Flare(X.x,X.y,34*u,-T,ap);cx.restore()}};
+/* 18. Солнечные зайчики: шары света прыгают от краёв, оставляя светящийся след */
+TF.bounce={s(A,X){X.N=A.hp<A.mh*.5?5:4;X.n=0;X.B=[];sTw()},
+ u(A,X,dt){const c=tfCore(A);if(X.n<X.N&&X.t>=X.n*.35){X.n++;const pa=Math.atan2(G.y-c[1],G.x-c[0]);let a=0;for(let k=0;k<10;k++){a=Math.PI*(.12+.76*Math.random());if(Math.abs(Math.atan2(Math.sin(a-pa),Math.cos(a-pa)))>.45)break}
+   X.B.push({x:c[0],y:c[1],vx:Math.cos(a)*215*u,vy:Math.sin(a)*215*u,tr:[],t:0});sShoot()}
+  for(const b of X.B){b.t+=dt;b.x+=b.vx*dt;b.y+=b.vy*dt;const r=9*u;if(b.x<r&&b.vx<0||b.x>W-r&&b.vx>0){b.vx=-b.vx;l4Sp(b.x,b.y,4,90,1);sTick()}if(b.y<H*.16&&b.vy<0||b.y>H-r&&b.vy>0){b.vy=-b.vy;l4Sp(b.x,b.y,4,90,1);sTick()}
+   b.tr.unshift([b.x,b.y]);if(b.tr.length>22)b.tr.pop();if(b.t<6&&tfIn(b.x,b.y,r+3*u))tfHit(A)}
+  if(X.t>6.4&&!X.e){X.e=1;for(const b of X.B)l4Sp(b.x,b.y,8,140,1)}X.done=X.t>6.6},
+ d(A,X,T){cx.save();cx.globalCompositeOperation="lighter";cx.lineCap="round";const ap=Math.min(1,Math.max(0,(6.4-X.t)/.4));for(const b of X.B){const tr=b.tr;for(let i=1;i<tr.length;i++){const k=1-i/tr.length;cx.globalAlpha=k*.6*ap;cx.strokeStyle=i<5?"#fffaf0":"#ffc890";cx.lineWidth=(10*k+1)*u;cx.beginPath();cx.moveTo(tr[i-1][0],tr[i-1][1]);cx.lineTo(tr[i][0],tr[i][1]);cx.stroke()}
+  l4Flare(b.x,b.y,26*u,T*3,ap);l4Orb(b.x,b.y,15*u,ap)}cx.restore()}};
+/* 19. Сверхновая: звезда света набухает и выпускает три волны с проходами */
+TF.nova={s(A,X){const p=tfFar(170*u);X.x=p[0];X.y=Math.max(p[1],H*.45);X.w=0;X.o=Math.random()*6.283;sDream()},
+ u(A,X,dt){const t=X.t;X.R=(t<1.6?6+20*tfE(t/1.6):26)*u;if(t>.3&&t<1.9&&tfIn(X.x,X.y,X.R))tfHit(A);
+  if(X.w<3&&t>=1.9+X.w*.65){const N=16,o=X.o+X.w*Math.PI/N;for(let i=0;i<N;i++){const a=o+i/N*6.283;tfShot(A,{ty:"gem",x:X.x,y:X.y,vx:Math.cos(a)*125*u,vy:Math.sin(a)*125*u,r:3.6*u})}X.w++;sBoom("boss");G.shk=Math.max(G.shk||0,.4);l4Sp(X.x,X.y,12,240,1);X.fl=1}
+  X.fl=Math.max(0,(X.fl||0)-dt*3);X.done=X.w>=3&&t>3.6},
+ d(A,X,T){const t=X.t;if(t>3.4)return;const ap=t<1.9?Math.min(1,t/.3):Math.max(0,1-(t-1.9)/1.5);cx.save();cx.globalCompositeOperation="lighter";
+  if(t<1.9){const R=X.R||6*u;l4Glow(X.x,X.y,R*3.5,.9);l4Flare(X.x,X.y,R*2.6,T*1.5,1);l4Flare(X.x,X.y,R*1.8,-T*2.2,.8);l4Orb(X.x,X.y,R*1.3,1);for(let i=0;i<6;i++){const an=T*2+i/6*6.283,r=R*2.2*(1-((T*.8+i/6)%1));l4Orb(X.x+Math.cos(an)*r,X.y+Math.sin(an)*r,4*u,.8)}}
+  else{l4Ring(X.x,X.y,(t-1.9)*125*u,0,7,2.5*u,ap*.6);l4Flare(X.x,X.y,(40+60*X.fl)*u,T,ap)}cx.restore()}};
+/* 20. Копья рассвета: дорожки поперёк экрана, копья летят по всем кроме двух соседних */
+TF.lances={s(A,X){X.L=7;X.y0=H*.34;X.lh=(H-X.y0)/X.L;X.w=-1;X.wt=0;const me=IBC_(Math.floor((G.y-X.y0)/X.lh),0,X.L-1);X.sf=IBC_(me+(Math.random()<.5?-2:2),0,X.L-2);X.dir=me<X.L/2?1:-1;X.S=[];sMark()},
+ u(A,X,dt){X.wt-=dt;if(X.wt<=0&&X.w<4){X.w++;if(X.w<4){if(X.w>0){let n=X.sf+X.dir;if(n<0||n>X.L-2){X.dir=-X.dir;n=X.sf+X.dir}X.sf=n}X.tel=.95;X.ft=X.tel;X.wt=X.tel+.55;X.side=X.w%2?1:-1;X.f=0;sMark()}}
+  if(X.w<4){X.ft-=dt;if(X.ft<=0&&!X.f){X.f=1;sZap();G.shk=Math.max(G.shk||0,.3)}const k=X.f?Math.min(1,-X.ft/.28):0;
+   if(X.f&&-X.ft<.55){for(let i=0;i<X.L;i++){if(i==X.sf||i==X.sf+1)continue;const cy=X.y0+(i+.5)*X.lh,hx=X.side>0?k*(W+60*u):W-k*(W+60*u);if(Math.abs(G.y-cy)<X.lh*.36&&(X.side>0?G.x<hx:G.x>hx))tfHit(A)}}}
+  X.done=X.w>=4},
+ d(A,X,T){if(X.w<0||X.w>=4)return;cx.save();cx.globalCompositeOperation="lighter";const on=X.f,p=on?1:1-X.ft/X.tel,k=on?Math.min(1,-X.ft/.28):0,fd=on?Math.max(0,1-(-X.ft-.28)/.27):1;
+  for(let i=0;i<X.L;i++){const cy=X.y0+(i+.5)*X.lh,safe=i==X.sf||i==X.sf+1;
+   if(safe){if(!on){l4Glow(W/2,cy,X.lh*.7,.18+.1*Math.sin(T*6))}continue}
+   if(!on){const x0=X.side>0?0:W;l4Tel(x0,cy,X.side>0?0:Math.PI,W,p,T);l4Flare(x0+X.side*8*u,cy,(8+12*p)*u,T*3,.5+.5*p)}
+   else{const hx=X.side>0?k*(W+60*u):W-k*(W+60*u),x0=X.side>0?-20*u:W+20*u,len=Math.abs(hx-x0);l4Beam(x0,cy,X.side>0?0:Math.PI,len,X.lh*.2,fd,T);
+    cx.save();cx.translate(hx,cy);cx.scale(X.side,1);cx.globalAlpha=fd;cx.fillStyle="#fffaf0";cx.shadowColor="#ffd890";cx.shadowBlur=12*u;cx.beginPath();cx.moveTo(26*u,0);cx.lineTo(-6*u,-9*u);cx.lineTo(0,0);cx.lineTo(-6*u,9*u);cx.closePath();cx.fill();cx.restore()}}
+  cx.restore()}};
+TFL.push("pillars","prism","bounce","nova","lances");TFBIG.push("pillars","prism","nova","lances");
+
+</script>
 </body></html>
