@@ -5557,7 +5557,8 @@ function drawUI(force){
  else if(!CO.lobby)h=`<h3>Совместный вылет</h3><p>Онлайн здесь недоступен: этот браузер не умеет подключаться напрямую к другу. Открой игру в Chrome, Safari или Firefox.</p><div class="row"><button class="btn alt" onclick="CO.close()">Понятно</button></div>`;
  else if(!CO.room)h=`<label><small>Твоё имя в полёте</small><input id="coN" maxlength="16" value="${esc(nick)}" onchange="CO.nick(this.value)"></label>
  <button class="btn" onclick="CO.create()">✈ Создать вылет</button>
- <small style="text-align:center">или введи код друга</small><input id="coC" maxlength="4" placeholder="0000" inputmode="numeric" pattern="[0-9]*" autocomplete="off" style="font-size:28px;letter-spacing:10px;text-align:center" oninput="this.value=this.value.replace(/[^0-9]/g,'');if(this.value.length==4)CO.join(this.value)">
+ <div id="coOpen"></div>
+ <small style="text-align:center">или введи код друга (3 цифры)</small><input id="coC" maxlength="3" placeholder="000" inputmode="numeric" pattern="[0-9]*" autocomplete="off" style="font-size:28px;letter-spacing:10px;text-align:center" oninput="this.value=this.value.replace(/[^0-9]/g,'');if(this.value.length==3)CO.join(this.value)">
  <button class="btn alt" onclick="CO.join(document.getElementById('coC').value)">Присоединиться</button>
  <p class="nt" id="coNt"></p><small>Каждый играет со своим сохранением: прогресс друга не трогает твой. Присоединиться можно, только если выбранный уровень у тебя уже открыт.</small>
  <div class="row"><button class="btn alt" onclick="CO.close()">Закрыть</button></div>`;
@@ -5582,10 +5583,10 @@ function drawUI(force){
 function upNote(){const n=$("#coNt");if(n)n.textContent=CO.note||""}
 CO.nick=v=>{nick=cleanN(v);try{localStorage.setItem(NK,nick)}catch(e){}if(CO.room)me({n:nick})};
 CO.set=p=>{if(p.sx!=null){p.sx=p.sx?1:0;if(!opn(MP.lv|0,p.sx))p.lv=0}me(p);CO.note="";drawUI(1)};
-CO.create=async()=>{const n=$("#coN");if(n)CO.nick(n.value);let c="";for(let i=0;i<4;i++)c+=AB[Math.random()*AB.length|0];
- try{try{await joinCode(c,1)}catch(e){if(!(e&&e.type=="unavailable-id"))throw e;c="";for(let i=0;i<4;i++)c+=AB[Math.random()*AB.length|0];await joinCode(c,1)}let lv=typeof curLv=="function"?Math.min(9,curLv()):0;while(lv>0&&!opn(lv,0))lv--;me({lv,sx:0,df:DF,go:0});CO.note=""}catch(e){CO.note=e&&e.type&&e.type!="unavailable-id"?"Нет связи с сервером онлайна. Проверь интернет и попробуй ещё раз.":"Не удалось создать вылет. Попробуй ещё раз."}drawUI(1)};
+CO.create=async()=>{const n=$("#coN");if(n)CO.nick(n.value);let c="";for(let i=0;i<3;i++)c+=AB[Math.random()*AB.length|0];
+ try{try{await joinCode(c,1)}catch(e){if(!(e&&e.type=="unavailable-id"))throw e;c="";for(let i=0;i<3;i++)c+=AB[Math.random()*AB.length|0];await joinCode(c,1)}let lv=typeof curLv=="function"?Math.min(9,curLv()):0;while(lv>0&&!opn(lv,0))lv--;me({lv,sx:0,df:DF,go:0});CO.note=""}catch(e){CO.note=e&&e.type&&e.type!="unavailable-id"?"Нет связи с сервером онлайна. Проверь интернет и попробуй ещё раз.":"Не удалось создать вылет. Попробуй ещё раз."}drawUI(1)};
 CO.join=async v=>{const n=$("#coN");if(n)CO.nick(n.value);const c=String(v||"").toLowerCase().replace(/[^a-z0-9]/g,"");
- if(c.length!=4&&c.length!=5){CO.note="Код — это 4 цифры.";return upNote()}
+ if((c.length<3||c.length>5)){CO.note="Код — это 3 цифры.";return upNote()}
  CO.note="Ищу вылет "+c.toUpperCase()+"…";upNote();try{await joinCode(c,0);CO.note="";drawUI(1);setTimeout(()=>{if(CO.room&&!CO.host&&CO.code==c&&!hostP()){CO.note="Друг не отвечает 25 с. Проверь, что у вас обоих открыт вылет и одна версия игры (внизу окна).";leave().then(()=>{drawUI(1)})}},25000)}catch(e){CO.note=e&&e.type=="peer-unavailable"?"Вылет не найден (старая версия игры — обнови страницу).":e&&e.type?"Нет связи с другом. Проверь интернет и попробуй ещё раз.":"Не удалось подключиться.";CO.room=null;drawUI(1)}};
 CO.quit=async()=>{await leave();CO.note="";drawUI(1)};
 CO.copy=()=>{const t=CO.lobby&&CO.lobby.pj?`Летим вместе в «Покоритель небес»! Открой игру → кнопка «👥 Вместе» → «Присоединиться» → код ${CO.code.toUpperCase()}`:`Летим вместе в «Покоритель небес»! Открой игру: ${LINK} → кнопка «👥 Вместе» → код ${CO.code.toUpperCase()}`;
@@ -5649,7 +5650,7 @@ if(typeof upd=="function"){const u0=upd;upd=function(dt){const dn=CO.run&&DN.on&
   else m.rv=Math.max(0,m.rv-dt*.5);
   if(m.rv>0&&(!rp||m.rv/5>rp[1]))rp=[m.peer,Math.round(m.rv/5*20)/20]}
  CO.rp=rp;
- for(const m of ML){if(m.dead||m.won||m.tx==null)continue;const k=1-Math.exp(-dt*14);m.x+=(m.tx-m.x)*k;m.y+=(m.ty-m.y)*k;m.t+=dt;
+ for(const m of ML){if(m.dead||m.won||m.tx==null)continue;const k=1-Math.exp(-dt*18);m.x+=(m.tx-m.x)*k;m.y+=(m.ty-m.y)*k;m.t+=dt;
   if(!m.on)continue;m.f-=dt;if(m.f<=0){m.f=1/Math.max(1,Math.min(12,m.fr));const dm=Math.max(.1,Math.min(pd*3,m.dm));
    G.b.push({x:m.x-6*u,y:m.y-14*u,dm,c:"#ff9ad5"},{x:m.x+6*u,y:m.y-14*u,dm,c:"#ff9ad5"});if(m.x2)G.b.push({x:m.x-14*u,y:m.y-12*u,dm,c:"#ff9ad5"},{x:m.x+14*u,y:m.y-12*u,dm,c:"#ff9ad5"})}}}}
 if(typeof draw=="function"){const d0=draw;draw=function(){d0();if(!CO.run||!G)return;const c=cx;c.save();c.setTransform(dpr,0,0,dpr,0,0);const T=performance.now()/1000;q7AF(BAF7());
@@ -6678,7 +6679,7 @@ Q7J2.push(["Финал: истинная форма","tru"]);
   if(navigator.share){navigator.share({title:"Покоритель небес",text:txt,url:u}).then(()=>note("Приглашение отправлено!"),e=>{if(e&&e.name=="AbortError")return;copy(u).then(()=>note("Ссылка скопирована — отправь её другу"),()=>prompt("Скопируй ссылку:",u))});return}
   copy(txt+" "+u).then(()=>note("Ссылка скопирована — отправь её другу"),()=>prompt("Скопируй ссылку:",u))};
  /* открыли по ссылке-приглашению — сами заходим в вылет */
- const m=/[#&]v=([A-Za-z0-9]{4,5})/.exec(location.hash);if(!m)return;const code=m[1].toLowerCase();
+ const m=/[#&]v=([A-Za-z0-9]{3,5})/.exec(location.hash);if(!m)return;const code=m[1].toLowerCase();
  try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}
  let n=0;const go=()=>{n++;if(n>60)return;if(!CO.lobby||typeof G=="undefined"){setTimeout(go,500);return}
   try{if(G&&gm.style.display=="block"){setTimeout(go,1000);return}const b=document.getElementById("coB");if(b)b.click();setTimeout(()=>{try{CO.join(code)}catch(e){}},300)}catch(e){setTimeout(go,500)}};
@@ -6693,7 +6694,7 @@ window.SH_VER="77";
   let k="shvr"+t;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1")}catch(e){}
   if(window.CO&&CO.run&&typeof G!="undefined"&&G&&!G.over)return; /* не рвём идущий бой */
   location.replace(location.pathname+"?v="+t+location.hash)}).catch(()=>{})};
- chk();setInterval(chk,120000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)chk()})})();
+ if(document.readyState=="complete")setTimeout(chk,500);else addEventListener("load",()=>setTimeout(chk,500));setInterval(chk,120000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)chk()})})();
 </script><script>
 /* v78: истинная форма — прежний корабль Заражённого Астро + кровавые крылья за ним, без лица; глаза на фоне горят */
 window.SH_VER="78";
@@ -7025,4 +7026,126 @@ window.SH_VER="85";
 {const _b=bbSel;bbSel=function(){const r=_b();const A=G&&G.A;if(r&&A&&A.inf&&A.Z&&A.Z.s=="tru")r.nm="АСТРО";return r}}
 
 </script>
+<script>
+/* v86: совместный вылет — список открытых вылетов (вход без кода), плавнее движение напарника:
+   сглаженная задержка буфера, прогноз движения при паузах в связи */
+(()=>{if(!window.CO||!window.WebSocket)return;
+ let TURN=null;(async()=>{try{if(!(crypto&&crypto.subtle))return;const user=(Math.floor(Date.now()/1000)+86400*2)+":pn",k=await crypto.subtle.importKey("raw",new TextEncoder().encode("openrelayprojectsecret"),{name:"HMAC",hash:"SHA-1"},false,["sign"]),
+  sg=new Uint8Array(await crypto.subtle.sign("HMAC",k,new TextEncoder().encode(user)));let b="";for(const x of sg)b+=String.fromCharCode(x);const h="staticauth.openrelay.metered.ca";
+  TURN={urls:["turn:"+h+":80","turn:"+h+":443?transport=tcp","turns:"+h+":443?transport=tcp"],username:user,credential:btoa(b)}}catch(e){}})();
+ const BR=window.SH_MQ||["wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt","wss://test.mosquitto.org:8081/mqtt"];
+ const te=new TextEncoder(),td=new TextDecoder();
+ const vl=n=>{const o=[];do{let b=n%128;n=Math.floor(n/128);if(n>0)b|=128;o.push(b)}while(n>0);return o};
+ const str=s=>{const b=te.encode(s);return[b.length>>8,b.length&255,...b]};
+ const pkt=(h,body)=>new Uint8Array([h,...vl(body.length),...body]);
+ function conn(url,topic,onMsg,onUp,onDown){const D=(window.SH_MQD=window.SH_MQD||{})[url]=(window.SH_MQD||{})[url]||{n:0};D.st="…";let ws,buf=new Uint8Array(0),up=false,dead=false,pi=0;
+  try{ws=new WebSocket(url,["mqtt"])}catch(e){onDown(0);return{send(){},close(){}}}ws.binaryType="arraybuffer";
+  const cid="pn"+Math.random().toString(36).slice(2,12);
+  const to=setTimeout(()=>{if(!up)close()},8000);
+  ws.onopen=()=>{ws.send(pkt(0x10,[...str("MQTT"),4,2,0,30,...str(cid)]))};
+  ws.onmessage=ev=>{const d=new Uint8Array(ev.data),n=new Uint8Array(buf.length+d.length);n.set(buf);n.set(d,buf.length);buf=n;
+   for(;;){if(buf.length<2)break;let m=1,len=0,i=1,b;do{if(i>=buf.length)return;b=buf[i++];len+=(b&127)*m;m*=128}while(b&128);if(buf.length<i+len)break;
+    const t=buf[0]>>4,q=(buf[0]>>1)&3,p=buf.subarray(i,i+len);buf=buf.slice(i+len);
+    if(t==2){if(p[1]!==0){D.st="отказ "+p[1];close();return}ws.send(pkt(0x82,[0,1,...str(topic),0]));}
+    else if(t==9){if(!up){up=true;D.st="ок";clearTimeout(to);pi=setInterval(()=>{try{ws.send(new Uint8Array([0xC0,0]))}catch(e){}},20000);onUp()}}
+    else if(t==3){D.rx=Date.now();const tl=(p[0]<<8)|p[1];let o=2+tl+(q?2:0);try{onMsg(JSON.parse(td.decode(p.subarray(o))))}catch(e){}}}};
+  const close=ev=>{if(dead)return;if(D.st=="ок"||D.st=="…")D.st="нет"+(ev&&ev.code?" "+ev.code:"");D.n++;dead=true;clearTimeout(to);clearInterval(pi);try{ws.close()}catch(e){}onDown(up)};
+  ws.onclose=ws.onerror=close;
+  return{send(o,tp){if(!up||dead)return;try{ws.send(pkt(0x30,[...str(tp||topic),...te.encode(JSON.stringify(o))]))}catch(e){}},close(){if(dead)return;dead=true;clearTimeout(to);clearInterval(pi);try{ws.close()}catch(e){}},get up(){return up&&!dead}}}
+ const MQ={pj:1,mq:1,join(name,host){return new Promise((res,rej)=>{const code=String(name).replace(/^sh-/,""),topic="pokoritel-nebes/v1/"+code;
+  const myId="m"+Math.random().toString(36).slice(2,10);let pres={},gone=false,ok=false,cur=[],q=0,sq=0,down=0;
+  const hs=new Set(),eh=new Set(),pr={},seen={},last={},HB={};
+  const obj=(id,p,me)=>Object.freeze({peer:id,isMe:!!me,sameTab:!!me,by:null,kind:"viewer",guest:false,presence:Object.freeze(Object.assign({},p)),updatedAt:me?Date.now():(seen[id]||Date.now())});
+  const snap=()=>{const L=[];for(const id in pr)L.push(obj(id,pr[id]));L.push(obj(myId,pres,1));return L};
+  const fire=(j,l)=>{cur=snap();for(const h of hs)try{h({peers:cur,joined:j||[],left:l||[],updated:[]})}catch(e){}};
+  const C=[];const send=o=>{for(const c of C)if(c)c.send(o)};let lastS=0,lastM=0;
+  /* v70: прямой канал телефон↔телефон (WebRTC). Через него движения идут ~15 раз в секунду без задержек;
+     серверы сообщений нужны только чтобы найти друг друга и как запасной путь */
+  const RT={};const ICE=[{urls:"stun:stun.l.google.com:19302"},{urls:"stun:stun1.l.google.com:19302"}];
+  const dcOpen=id=>{const r=RT[id];return r&&r.dc&&r.dc.readyState=="open"};
+  const allDirect=()=>{const ids=Object.keys(pr);return ids.length>0&&ids.every(dcOpen)};
+  let sgn=0;const sgSeen=new Set();const sig=(to,d)=>send({k:"sig",id:myId,to,d,g:++sgn});
+  const rtClose=id=>{const r=RT[id];if(!r)return;delete RT[id];try{r.dc&&r.dc.close()}catch(e){}try{r.pc.close()}catch(e){}};
+  const rtNew=(id,init)=>{if(!window.RTCPeerConnection)return null;rtClose(id);let pc;try{pc=new RTCPeerConnection({iceServers:TURN?ICE.concat([TURN]):ICE})}catch(e){return null}const r=RT[id]={pc,dc:null,t:Date.now(),q:[]};
+   pc.onicecandidate=e=>{if(e.candidate)sig(id,{c:e.candidate.toJSON?e.candidate.toJSON():e.candidate})};
+   pc.onconnectionstatechange=()=>{if(RT[id]===r&&(pc.connectionState=="failed"||pc.connectionState=="closed"))rtClose(id)};
+   const hook=dc=>{r.dc=dc;dc.onmessage=ev=>{try{onMsg(JSON.parse(ev.data))}catch(x){}};dc.onopen=()=>{sendP()};dc.onclose=()=>{if(RT[id]===r)rtClose(id)}};
+   if(init){try{hook(pc.createDataChannel("g",{ordered:false,maxRetransmits:0}))}catch(e){rtClose(id);return null}pc.createOffer().then(o=>pc.setLocalDescription(o)).then(()=>sig(id,{sdp:pc.localDescription.toJSON?pc.localDescription.toJSON():pc.localDescription})).catch(()=>rtClose(id))}
+   else pc.ondatachannel=e=>hook(e.channel);
+   return r};
+  const onSig=d=>{if(d.to!==myId||!d.d)return;const gk=d.id+":"+d.g;if(sgSeen.has(gk))return;sgSeen.add(gk);const id=d.id,x=d.d;let r=RT[id];
+   if(x.sdp&&x.sdp.type=="offer"){r=rtNew(id,false);if(!r)return;r.pc.setRemoteDescription(x.sdp).then(()=>r.pc.createAnswer()).then(a=>r.pc.setLocalDescription(a)).then(()=>{sig(id,{sdp:r.pc.localDescription.toJSON?r.pc.localDescription.toJSON():r.pc.localDescription});for(const c of r.q)r.pc.addIceCandidate(c).catch(()=>{});r.q=[]}).catch(()=>rtClose(id))}
+   else if(x.sdp&&x.sdp.type=="answer"&&r){r.pc.setRemoteDescription(x.sdp).then(()=>{for(const c of r.q)r.pc.addIceCandidate(c).catch(()=>{});r.q=[]}).catch(()=>rtClose(id))}
+   else if(x.c&&r){if(r.pc.remoteDescription)r.pc.addIceCandidate(x.c).catch(()=>{});else r.q.push(x.c)}};
+  /* напарник есть, а прямого канала нет — пробуем открыть (инициатор тот, у кого id меньше), раз в 6 с */
+  const rtTick=()=>{for(const id in pr){if(dcOpen(id))continue;const r=RT[id];if(r&&Date.now()-r.t<6000)continue;if(myId<id)rtNew(id,true)}};
+  const sendP=()=>{if(gone)return;const n=Date.now();lastS=n;const m={k:"p",id:myId,s:++sq,tm:n,p:pres},j=JSON.stringify(m);
+   for(const id in RT)if(dcOpen(id))try{RT[id].dc.send(j)}catch(e){}
+   /* через серверы — не чаще ~6 раз в секунду, а если со всеми есть прямой канал — раз в секунду */
+   if(!allDirect()||n-lastM>950){lastM=n;send(m)}};
+  const sched=()=>{if(q)return;q=1;setTimeout(()=>{q=0;sendP();fire()},allDirect()?Math.max(20,60-(Date.now()-lastS)):Math.max(40,170-(Date.now()-lastS)))};
+  const drop=id=>{rtClose(id);if(!(id in pr))return;const p=pr[id];delete pr[id];delete seen[id];fire([],[obj(id,p)])};
+  const onMsg=d=>{if(gone||!d||typeof d.id!="string"||d.id===myId)return;if(d.k=="sig")return onSig(d);
+   if(d.k=="bye"){drop(d.id);return}
+   if(d.k!=="p"||!d.p||typeof d.p!="object")return;if((last[d.id]|0)>=(d.s|0))return;last[d.id]=d.s|0;
+   if(JSON.stringify(d.p).length>8192)return;const nw=!(d.id in pr);if(nw&&Object.keys(pr).length>=6)return;const now=Date.now();seen[d.id]=now;
+   /* буфер движения: запоминаем точки с временем отправителя, рисуем с небольшой задержкой — без рывков */
+   const pp=d.p.p;if(Array.isArray(pp)&&typeof d.tm=="number"){const h=HB[d.id]=HB[d.id]||{a:[],o:[]};h.a.push([d.tm,+pp[0]||0,+pp[1]||0]);if(h.a.length>40)h.a.shift();h.o.push(now-d.tm);if(h.o.length>60)h.o.shift();h.off=Math.min(...h.o);
+    pr[d.id]=Object.assign({},d.p,{p:(pr[d.id]&&Array.isArray(pr[d.id].p))?[pr[d.id].p[0],pr[d.id].p[1]].concat(pp.slice(2)):pp})}else pr[d.id]=d.p;
+   if(nw){fire(snap().filter(p=>p.peer===d.id));sendP()}else fire()};
+  const fail=e=>{if(gone)return;if(!ok){gone=true;stop();rej(e);return}for(const h of eh)try{h({code:"upstream_error",message:String(e&&e.type||e)})}catch(x){}};
+  const tmo=setTimeout(()=>{if(!ok)fail({type:"network"})},12000);
+  const onUp=()=>{if(!ok){ok=true;clearTimeout(tmo);res(room)}sendP();fire()};
+  /* каждый сервер переподключается сам, пока игрок в комнате */
+  const keep=(i,bk)=>{C[i]=conn(BR[i],topic,onMsg,onUp,()=>{if(!gone)setTimeout(()=>{if(!gone)keep(i,Math.min(4000,bk*1.6))},bk)})};
+  BR.forEach((u,i)=>keep(i,1500));
+  const hb=setInterval(()=>{if(gone)return clearInterval(hb);if(Date.now()-lastS>900)sendP();const n=Date.now();for(const id in seen)if(n-seen[id]>15000)drop(id)},1000);
+  const rti=setInterval(()=>{if(gone)return clearInterval(rti);rtTick()},1000);
+  const pb=()=>{if(gone)return;requestAnimationFrame(pb);if(!CO.run)return;const now=Date.now();let ch=0;
+   for(const id in HB){const h=HB[id],P=pr[id];if(!P||!h.a.length||h.off==null)continue;
+    /* задержка буфера по 90-му проценту разброса (один случайный долгий пакет её больше не раздувает) и меняется плавно — без скачков назад/вперёд */
+    const so=h.o.slice().sort((a,b)=>a-b),J=so[so.length-1]-h.off,Dt=Math.min(1000,Math.max(dcOpen(id)?80:200,J+50)),fd=h.lf?Math.min(.1,(now-h.lf)/1000):0;h.lf=now;
+    if(h.os==null||Math.abs(h.off-h.os)>3000)h.os=h.off;else h.os+=(h.off-h.os)*Math.min(1,fd*1.5);
+    if(h.D==null)h.D=Dt;else h.D+=(Dt-h.D)*Math.min(1,fd*(Dt>h.D?4:.8));
+    const rt=now-h.os-h.D,A=h.a;let x,y;
+    if(rt<=A[0][0]){x=A[0][1];y=A[0][2]}
+    else if(rt>=A[A.length-1][0]){const L=A[A.length-1];x=L[1];y=L[2];
+     /* связь подвисла — продолжаем движение по последней скорости ещё до 0,25 с, потом стоим */
+     if(A.length>1){const B=A[A.length-2],dd=Math.max(16,L[0]-B[0]);if(dd<400){const e=Math.min(250,rt-L[0]);x+=(L[1]-B[1])/dd*e;y+=(L[2]-B[2])/dd*e}}}
+    else{let i=A.length-1;while(i>0&&A[i-1][0]>rt)i--;const a=A[i-1],b=A[i],t=(rt-a[0])/Math.max(1,b[0]-a[0]);x=a[1]+(b[1]-a[1])*t;y=a[2]+(b[2]-a[2])*t}
+    x=Math.max(0,Math.min(1,x));y=Math.max(0,Math.min(1,y));
+    if(Array.isArray(P.p)&&(P.p[0]!==x||P.p[1]!==y)){P.p=[x,y].concat(P.p.slice(2));ch=1}}
+   if(ch)fire();
+   const ids=Object.keys(pr);window.SH_NET={n:ids.length,direct:ids.some(dcOpen),age:ids.length?Math.min(...ids.map(i=>now-(seen[i]||0))):0}};
+  requestAnimationFrame(pb);
+  const stop=()=>{clearInterval(hb);clearInterval(rti);for(const id in RT)rtClose(id);clearTimeout(tmo);for(const c of C)if(c)c.close()};
+  const room={name,presence(p){for(const k in p){if(p[k]===null)delete pres[k];else pres[k]=p[k]}sched();return Promise.resolve()},peers:()=>cur,
+   onPeers(h,e){hs.add(h);if(e)eh.add(e);setTimeout(()=>fire(),0);return()=>{hs.delete(h);eh.delete(e)}},connected:()=>ok&&!gone&&C.some(c=>c&&c.up),onConnection(h){setTimeout(()=>h(ok&&!gone),0);return()=>{}},
+   emit:()=>Promise.resolve(),on:()=>()=>{},leave(){if(!gone){send({k:"bye",id:myId});gone=true;setTimeout(stop,150)}hs.clear();eh.clear();return Promise.resolve()}};
+ })}};
+ CO.rm=Promise.resolve(MQ);CO.lobby=MQ;window.SH_MQROOM=MQ;
+ /* открытые вылеты: капитан объявляет свой вылет в общем канале, друзья видят список и входят одним нажатием */
+ const LT="pokoritel-nebes/v1/lobby",LB=window.SH_LB={c:[],list:{},t:0,
+  start(){LB.t=Date.now();if(LB.c.length)return;BR.forEach((u,i)=>{const go=bk=>{if(!LB.on)return;LB.c[i]=conn(u,LT,d=>{if(!d||typeof d.c!="string"||!/^\d{3,5}$/.test(d.c))return;if(d.k=="open")LB.list[d.c]={n:String(d.n||"Пилот").slice(0,16),lv:d.lv|0,m:d.m|0,at:Date.now()};else if(d.k=="close")delete LB.list[d.c]},()=>{},()=>{if(LB.on)setTimeout(()=>go(Math.min(4000,bk*1.6)),bk)})};LB.on=1;go(1500)})},
+  stop(){LB.on=0;for(const c of LB.c)c&&c.close();LB.c=[]},send(o){for(const c of LB.c)c&&c.send(o)}};
+ let ann=null;
+ setInterval(()=>{const R=CO.room,mp=window.MP||{};
+  if(R&&CO.host&&!CO.run&&CO.code){LB.start();ann=CO.code;let n=0;try{n=(CO.peers||[]).filter(p=>!p.isMe).length}catch(e){}
+   const nm=(CO.peers||[]).find(p=>p.isMe);LB.send({k:"open",c:CO.code,n:nm&&nm.presence&&nm.presence.n||"Пилот",lv:nm&&nm.presence&&nm.presence.lv|0,m:n})}
+  else if(ann){LB.send({k:"close",c:ann});ann=null}
+  if(LB.on&&Date.now()-LB.t>15000)LB.stop()},2000);
+ const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+ setInterval(()=>{const el=document.getElementById("coOpen");if(!el)return;LB.start();const now=Date.now(),L=[];
+  for(const c in LB.list){const o=LB.list[c];if(now-o.at>7000){if(now-o.at>60000)delete LB.list[c];continue}L.push([c,o])}
+  L.sort((a,b)=>b[1].at-a[1].at);
+  const h=L.length?'<small style="text-align:center;display:block">Открытые вылеты — нажми, чтобы войти:</small>'+L.slice(0,6).map(([c,o])=>`<button class="btn" style="width:100%;margin:4px 0;background:linear-gradient(180deg,#5cf08f,#1fae5a);color:#04210f" onclick="CO.join('${c}')">▶ ${esc(o.n)} · ур. ${o.lv+1}${o.m?" · пилотов: "+(o.m+1):""} <small style="opacity:.6">${c}</small></button>`).join(""):'<small style="text-align:center;display:block;opacity:.7">Ищу открытые вылеты друзей…</small>';
+  if(el.dataset.h!==h){el.dataset.h=h;el.innerHTML=h}},500);
+ /* значок связи в совместном бою */
+ setInterval(()=>{let d=document.getElementById("coNet");const on=CO.run&&G&&!G.over&&gm.style.display=="block"&&window.SH_NET&&SH_NET.n>0;
+  if(!on){if(d)d.style.display="none";return}if(!d){d=document.createElement("div");d.id="coNet";d.style.cssText="position:fixed;left:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 34px);z-index:9;font:700 12px Trebuchet MS,sans-serif;color:#fff;background:rgba(10,16,48,.7);padding:3px 7px;pointer-events:none";document.body.appendChild(d)}
+  d.style.display="block";const a=SH_NET.age;d.textContent=a>3000?"🔴 нет связи "+Math.round(a/1000)+" с":SH_NET.direct?"🟢 прямая связь":"🟡 связь через сервер"},500)})();
+
+</script>
+<script>/* v86: вход в совместный вылет из списка, код из 3 цифр */
+window.SH_VER="86";</script>
 </body></html>
