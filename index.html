@@ -5620,12 +5620,12 @@ function goDown(){DN.on=1;DN.x=G.x;DN.y=G.y;DN.solo=0;DN.seen={};
  G.hp=0;G.iv=1;G.shk=Math.max(G.shk||0,.8);boomAt(G.x,G.y);G.ban=4;G.msg="Ты сбит! Напарник может поднять тебя";me({st:"down"});try{sLose()}catch(e){}}
 function revive(by){DN.on=0;G.hp=Math.max(1e-3,G.mh*.15);G.iv=2.5;G.fl=0;G.ban=3;G.msg=by+" поднял тебя!";healFx(G.x,G.y);me({st:"play"});try{sNew()}catch(e){}}
 /* ---------- подарки в совместном вылете: аптечка каждые 30 с, между ними неуязвимость / двойные патроны ---------- */
-const PK={hp:{c:"#5cff9d",n:"Аптечка: +50% корпуса"},inv:{c:"#7dffb5",n:"Неуязвимость на 8 с"},x2:{c:"#ffd23f",n:"Двойные патроны на 10 с"}};
+const PK={hp:{c:"#5cff9d",n:"Аптечка: +25% корпуса"},inv:{c:"#7dffb5",n:"Неуязвимость на 8 с"},x2:{c:"#ffd23f",n:"Двойные патроны на 10 с"}};
 const PKI={};for(const k in PK){const im=new Image();im.onload=()=>{PKI[k]=im};im.onerror=()=>{};try{const sv=(typeof ICO=="object"&&ICO[k])||"";if(sv)im.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(sv.replace("<svg ",'<svg xmlns="http://www.w3.org/2000/svg" width="56" height="56" '))}catch(e){}}
 function pkU(dt){if(G.pause)return;G.pk7=G.pk7||{t:0,n:0,a:[]};const P=G.pk7,bs=(typeof bossBusy=="function"&&bossBusy())||G.A||G.fin||G.inf||G.pr||G.mg;P.t+=dt;/* v72: подарки и на боссах */
  if(P.t>=30){P.t-=30;/* v72: аптечка раз в минуту */P.n++;const k=P.n%2==0?"hp":(Math.random()<.5?"inv":"x2");P.a.push({k,x:W*(.15+Math.random()*.7),y:-20*u,t:Math.random()*6,l:0})}
  for(const p of P.a){p.l+=dt;p.t+=dt;p.y+=70*u*dt;p.x+=Math.sin(p.t*1.6)*22*u*dt;
-  if(!DN.on&&Math.hypot(p.x-G.x,p.y-G.y)<28*u){p.got=1;if(p.k=="hp")G.hp=Math.min(G.mh,G.hp+G.mh*(bs?.1:.5));else if(p.k=="inv")G.inv=Math.max(G.inv||0,8);else G.x2=Math.max(G.x2||0,10);
+  if(!DN.on&&Math.hypot(p.x-G.x,p.y-G.y)<28*u){p.got=1;if(p.k=="hp")G.hp=Math.min(G.mh,G.hp+G.mh*(bs?.1:.25));else if(p.k=="inv")G.inv=Math.max(G.inv||0,8);else G.x2=Math.max(G.x2||0,10);
    G.ban=2.5;G.msg=p.k=="hp"&&bs?"Аптечка: +10% корпуса (босс)":PK[p.k].n;healFx(p.x,p.y);try{sBuy()}catch(e){}}}
  P.a=P.a.filter(p=>!p.got&&p.y<H+30*u)}
 function pkD(c,T){const P=G.pk7;if(!P||!P.a.length)return;
