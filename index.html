@@ -6104,4 +6104,8 @@ if(typeof Q9IOS!="undefined"&&Q9IOS){let q14p=0;
 /* v67: совместный вылет — игра больше не зависает на паузе без окна (карточка нового врага закрывалась при старте, враги не появлялись) */
 setInterval(()=>{try{if(window.CO&&CO.run&&G&&!G.over&&G.pause&&gm.style.display=="block"&&document.getElementById("modal").style.display!="flex")G.pause=false}catch(e){}},700);
 </script>
+<script>
+/* v68: карточки «Новый враг» больше не показываются: враг сразу отмечается как встреченный (в Индексе он есть), игра не встаёт на паузу */
+if(typeof card=="function"){card=function(t){try{(S.met=S.met||{})[t]=1;sv()}catch(e){}if(G&&!G.over&&gm.style.display=="block"&&document.getElementById("modal").style.display!="flex")G.pause=false}}
+</script>
 </body></html>
