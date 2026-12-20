@@ -6072,9 +6072,10 @@ if(typeof Q9IOS!="undefined"&&Q9IOS){let q14p=0;
   const obj=(id,p,me)=>Object.freeze({peer:id,isMe:!!me,sameTab:!!me,by:null,kind:"viewer",guest:false,presence:Object.freeze(Object.assign({},p)),updatedAt:Date.now()});
   const snap=()=>{const L=[];for(const id in pr)L.push(obj(id,pr[id]));L.push(obj(myId,pres,1));return L};
   const fire=(j,l)=>{cur=snap();for(const h of hs)try{h({peers:cur,joined:j||[],left:l||[],updated:[]})}catch(e){}};
-  const C=[];const send=o=>{for(const c of C)c.send(o)};
-  const sendP=()=>{if(!gone)send({k:"p",id:myId,s:++sq,p:pres})};
-  const sched=()=>{if(q)return;q=1;setTimeout(()=>{q=0;sendP();fire()},50)};
+  const C=[];const send=o=>{for(const c of C)if(c)c.send(o)};let lastS=0;
+  const sendP=()=>{if(gone)return;lastS=Date.now();send({k:"p",id:myId,s:++sq,p:pres})};
+  /* не чаще ~6 раз в секунду: общедоступные серверы притормаживают и отключают тех, кто шлёт слишком часто */
+  const sched=()=>{if(q)return;q=1;setTimeout(()=>{q=0;sendP();fire()},Math.max(40,170-(Date.now()-lastS)))};
   const drop=id=>{if(!(id in pr))return;const p=pr[id];delete pr[id];delete seen[id];fire([],[obj(id,p)])};
   const onMsg=d=>{if(gone||!d||typeof d.id!="string"||d.id===myId)return;
    if(d.k=="bye"){drop(d.id);return}
@@ -6082,16 +6083,15 @@ if(typeof Q9IOS!="undefined"&&Q9IOS){let q14p=0;
    if(JSON.stringify(d.p).length>8192)return;const nw=!(d.id in pr);if(nw&&Object.keys(pr).length>=6)return;seen[d.id]=Date.now();pr[d.id]=d.p;
    if(nw){fire(snap().filter(p=>p.peer===d.id));sendP()}else fire()};
   const fail=e=>{if(gone)return;if(!ok){gone=true;stop();rej(e);return}for(const h of eh)try{h({code:"upstream_error",message:String(e&&e.type||e)})}catch(x){}};
-  const tmo=setTimeout(()=>{if(!ok)fail({type:"network"})},10000);
+  const tmo=setTimeout(()=>{if(!ok)fail({type:"network"})},12000);
   const onUp=()=>{if(!ok){ok=true;clearTimeout(tmo);res(room)}sendP();fire()};
-  const onDown=()=>{if(gone)return;down++;if(!ok&&down>=BR.length)fail({type:"network"});
-   else if(ok&&!C.some(c=>c.up))setTimeout(()=>{if(!gone&&!C.some(c=>c.up)){C.length=0;down=0;for(const u of BR)C.push(conn(u,topic,onMsg,onUp,onDown2))}},1500)};
-  const onDown2=()=>{if(!gone&&!C.some(c=>c.up)){down++;if(down>=BR.length)fail({type:"network"})}};
-  for(const u of BR)C.push(conn(u,topic,onMsg,onUp,onDown));
-  const hb=setInterval(()=>{if(gone)return clearInterval(hb);sendP();const n=Date.now();for(const id in seen)if(n-seen[id]>7000)drop(id)},1000);
-  const stop=()=>{clearInterval(hb);clearTimeout(tmo);for(const c of C)c.close()};
+  /* каждый сервер переподключается сам, пока игрок в комнате */
+  const keep=(i,bk)=>{C[i]=conn(BR[i],topic,onMsg,onUp,()=>{if(!gone)setTimeout(()=>{if(!gone)keep(i,Math.min(15000,bk*2))},bk)})};
+  BR.forEach((u,i)=>keep(i,1500));
+  const hb=setInterval(()=>{if(gone)return clearInterval(hb);if(Date.now()-lastS>900)sendP();const n=Date.now();for(const id in seen)if(n-seen[id]>15000)drop(id)},1000);
+  const stop=()=>{clearInterval(hb);clearTimeout(tmo);for(const c of C)if(c)c.close()};
   const room={name,presence(p){for(const k in p){if(p[k]===null)delete pres[k];else pres[k]=p[k]}sched();return Promise.resolve()},peers:()=>cur,
-   onPeers(h,e){hs.add(h);if(e)eh.add(e);setTimeout(()=>fire(),0);return()=>{hs.delete(h);eh.delete(e)}},connected:()=>ok&&!gone&&C.some(c=>c.up),onConnection(h){setTimeout(()=>h(ok&&!gone),0);return()=>{}},
+   onPeers(h,e){hs.add(h);if(e)eh.add(e);setTimeout(()=>fire(),0);return()=>{hs.delete(h);eh.delete(e)}},connected:()=>ok&&!gone&&C.some(c=>c&&c.up),onConnection(h){setTimeout(()=>h(ok&&!gone),0);return()=>{}},
    emit:()=>Promise.resolve(),on:()=>()=>{},leave(){if(!gone){send({k:"bye",id:myId});gone=true;setTimeout(stop,150)}hs.clear();eh.clear();return Promise.resolve()}};
  })}};
  CO.rm=Promise.resolve(MQ);CO.lobby=MQ;window.SH_MQROOM=MQ})();
