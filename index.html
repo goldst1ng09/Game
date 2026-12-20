@@ -6052,7 +6052,7 @@ if(typeof Q9IOS!="undefined"&&Q9IOS){let q14p=0;
  const vl=n=>{const o=[];do{let b=n%128;n=Math.floor(n/128);if(n>0)b|=128;o.push(b)}while(n>0);return o};
  const str=s=>{const b=te.encode(s);return[b.length>>8,b.length&255,...b]};
  const pkt=(h,body)=>new Uint8Array([h,...vl(body.length),...body]);
- function conn(url,topic,onMsg,onUp,onDown){let ws,buf=new Uint8Array(0),up=false,dead=false,pi=0;
+ function conn(url,topic,onMsg,onUp,onDown){const D=(window.SH_MQD=window.SH_MQD||{})[url]=(window.SH_MQD||{})[url]||{n:0};D.st="…";let ws,buf=new Uint8Array(0),up=false,dead=false,pi=0;
   try{ws=new WebSocket(url,["mqtt"])}catch(e){onDown(0);return{send(){},close(){}}}ws.binaryType="arraybuffer";
   const cid="pn"+Math.random().toString(36).slice(2,12);
   const to=setTimeout(()=>{if(!up)close()},8000);
@@ -6060,16 +6060,16 @@ if(typeof Q9IOS!="undefined"&&Q9IOS){let q14p=0;
   ws.onmessage=ev=>{const d=new Uint8Array(ev.data),n=new Uint8Array(buf.length+d.length);n.set(buf);n.set(d,buf.length);buf=n;
    for(;;){if(buf.length<2)break;let m=1,len=0,i=1,b;do{if(i>=buf.length)return;b=buf[i++];len+=(b&127)*m;m*=128}while(b&128);if(buf.length<i+len)break;
     const t=buf[0]>>4,q=(buf[0]>>1)&3,p=buf.subarray(i,i+len);buf=buf.slice(i+len);
-    if(t==2){if(p[1]!==0){close();return}ws.send(pkt(0x82,[0,1,...str(topic),0]));}
-    else if(t==9){if(!up){up=true;clearTimeout(to);pi=setInterval(()=>{try{ws.send(new Uint8Array([0xC0,0]))}catch(e){}},20000);onUp()}}
-    else if(t==3){const tl=(p[0]<<8)|p[1];let o=2+tl+(q?2:0);try{onMsg(JSON.parse(td.decode(p.subarray(o))))}catch(e){}}}};
-  const close=()=>{if(dead)return;dead=true;clearTimeout(to);clearInterval(pi);try{ws.close()}catch(e){}onDown(up)};
+    if(t==2){if(p[1]!==0){D.st="отказ "+p[1];close();return}ws.send(pkt(0x82,[0,1,...str(topic),0]));}
+    else if(t==9){if(!up){up=true;D.st="ок";clearTimeout(to);pi=setInterval(()=>{try{ws.send(new Uint8Array([0xC0,0]))}catch(e){}},20000);onUp()}}
+    else if(t==3){D.rx=Date.now();const tl=(p[0]<<8)|p[1];let o=2+tl+(q?2:0);try{onMsg(JSON.parse(td.decode(p.subarray(o))))}catch(e){}}}};
+  const close=ev=>{if(dead)return;if(D.st=="ок"||D.st=="…")D.st="нет"+(ev&&ev.code?" "+ev.code:"");D.n++;dead=true;clearTimeout(to);clearInterval(pi);try{ws.close()}catch(e){}onDown(up)};
   ws.onclose=ws.onerror=close;
   return{send(o){if(!up||dead)return;try{ws.send(pkt(0x30,[...str(topic),...te.encode(JSON.stringify(o))]))}catch(e){}},close(){if(dead)return;dead=true;clearTimeout(to);clearInterval(pi);try{ws.close()}catch(e){}},get up(){return up&&!dead}}}
  const MQ={pj:1,mq:1,join(name,host){return new Promise((res,rej)=>{const code=String(name).replace(/^sh-/,""),topic="pokoritel-nebes/v1/"+code;
   const myId="m"+Math.random().toString(36).slice(2,10);let pres={},gone=false,ok=false,cur=[],q=0,sq=0,down=0;
   const hs=new Set(),eh=new Set(),pr={},seen={},last={};
-  const obj=(id,p,me)=>Object.freeze({peer:id,isMe:!!me,sameTab:!!me,by:null,kind:"viewer",guest:false,presence:Object.freeze(Object.assign({},p)),updatedAt:Date.now()});
+  const obj=(id,p,me)=>Object.freeze({peer:id,isMe:!!me,sameTab:!!me,by:null,kind:"viewer",guest:false,presence:Object.freeze(Object.assign({},p)),updatedAt:me?Date.now():(seen[id]||Date.now())});
   const snap=()=>{const L=[];for(const id in pr)L.push(obj(id,pr[id]));L.push(obj(myId,pres,1));return L};
   const fire=(j,l)=>{cur=snap();for(const h of hs)try{h({peers:cur,joined:j||[],left:l||[],updated:[]})}catch(e){}};
   const C=[];const send=o=>{for(const c of C)if(c)c.send(o)};let lastS=0;
@@ -6086,7 +6086,7 @@ if(typeof Q9IOS!="undefined"&&Q9IOS){let q14p=0;
   const tmo=setTimeout(()=>{if(!ok)fail({type:"network"})},12000);
   const onUp=()=>{if(!ok){ok=true;clearTimeout(tmo);res(room)}sendP();fire()};
   /* каждый сервер переподключается сам, пока игрок в комнате */
-  const keep=(i,bk)=>{C[i]=conn(BR[i],topic,onMsg,onUp,()=>{if(!gone)setTimeout(()=>{if(!gone)keep(i,Math.min(15000,bk*2))},bk)})};
+  const keep=(i,bk)=>{C[i]=conn(BR[i],topic,onMsg,onUp,()=>{if(!gone)setTimeout(()=>{if(!gone)keep(i,Math.min(4000,bk*1.6))},bk)})};
   BR.forEach((u,i)=>keep(i,1500));
   const hb=setInterval(()=>{if(gone)return clearInterval(hb);if(Date.now()-lastS>900)sendP();const n=Date.now();for(const id in seen)if(n-seen[id]>15000)drop(id)},1000);
   const stop=()=>{clearInterval(hb);clearTimeout(tmo);for(const c of C)if(c)c.close()};
@@ -6099,6 +6099,11 @@ if(typeof Q9IOS!="undefined"&&Q9IOS){let q14p=0;
    Если звук на iPhone стоит (AudioContext не идёт), время портала не шло, и видны были только глаза.
    Теперь, если портал затянулся больше чем на 2 с сверх нормы, он заканчивается по обычным часам. */
 {const _a=asU;asU=function(dt){const A=G&&G.A;if(A&&A.ph=="portal"&&A.D>6&&A.t>A.D+2)A.D=2.8;return _a.apply(this,arguments)}}
+/* v69: если напарник не присылает данные дольше 4 с — внизу экрана пишем, что со связью (для скриншота) */
+setInterval(()=>{try{if(!window.CO||!CO.run||!G||G.over||!window.SH_MQD)return;const n=Date.now();let bad=null;
+ for(const p of CO.peers){if(p.isMe)continue;if(n-p.updatedAt>4000)bad=p}
+ if(!bad)return;const nm=["E","H","M"],st=Object.keys(SH_MQD).map((u,i)=>{const d=SH_MQD[u];return (nm[i]||i)+":"+d.st+(d.rx?" "+Math.round((n-d.rx)/1000)+"с":"")+(d.n?" ×"+d.n:"")}).join(" · ");
+ G.ban=2.2;G.msg="Нет данных от напарника "+Math.round((n-bad.updatedAt)/1000)+" с. Связь: "+st}catch(e){}},2000);
 </script>
 <script>
 /* v67: совместный вылет — игра больше не зависает на паузе без окна (карточка нового врага закрывалась при старте, враги не появлялись) */
