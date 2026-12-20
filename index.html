@@ -6141,4 +6141,14 @@ if(typeof card=="function"){card=function(t){try{(S.met=S.met||{})[t]=1;sv()}cat
 (()=>{const R=(fn,a,b)=>{const t=fn.toString();if(!t.includes(a))return fn;return (0,eval)("("+t.replace(a,b)+")")};
  abU=R(abU,"hitP(.1)","hitP(.05)");prSpec0=R(prSpec0,"hitP(.07*f)","hitP(.04*f)");lwU=R(lwU,"hitP(.07)","hitP(.04)");})();
 </script>
+<script>
+/* v71: Маленький принц без лазеров — прицельный лазер и веерные лучи заменены шарами, кометами, россыпью и залпами;
+   лазерных стен больше нет. Остаётся только финальная лазерная пушка (на 15% здоровья), и она поворачивается к игроку вдвое медленнее */
+(()=>{const R=(fn,a,b)=>{const t=fn.toString();if(!t.includes(a)){console.warn("v71: not found",a.slice(0,40));return fn}return (0,eval)("("+t.split(a).join(b)+")")};
+ prAtk0=R(prAtk0,'S1=["guns","gapring","aim","twin","scatter","seals","orbs","comets","tips","beam","aim","spiral","bolt"],S2=["bolt","aim","gapring","scatter","comets","twin","aim","seals","orbs","tips","beam","spiral"]',
+  'S1=["guns","gapring","orbs","twin","scatter","seals","orbs","comets","tips","comets","scatter","spiral","bolt"],S2=["bolt","scatter","gapring","orbs","comets","twin","tips","seals","orbs","tips","comets","spiral"]');
+ cnU=R(cnU,'if(c.s=="aim"){c.tr=c.t<2.5?1.6:0;','if(c.s=="aim"){c.tr=c.t<2.5?.8:0;');
+ cnU=R(cnU,'c.tr=.55;','c.tr=.27;');
+ lwStart=function(B){B.lw=0;B.lcd=1e9};})();
+</script>
 </body></html>
