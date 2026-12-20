@@ -6010,4 +6010,11 @@ if(typeof Q9IOS!="undefined"&&Q9IOS){let q14p=0;
  kStart=function(){if(!AC||!ob||musMode!="k")return;if(Q8AB)return q14Play();if(q14p)return;q14p=1;
   try{const bin=atob(AST.split(",")[1]),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);AC.decodeAudioData(u8.buffer,b=>{Q8AB=b;q14p=0;q14Play()},()=>{q14p=0})}catch(e){q14p=0}}}
 </script>
+<script>
+/* v61: лазеры Маленького принца слабее (было: прицельный 20%, два веера по 15%, лазерные стены по 18% за ряд из 6) */
+(()=>{const R=(fn,a,b)=>{const t=fn.toString();if(!t.includes(a))return fn;return (0,eval)("("+t.replace(a,b)+")")};
+ abU=R(abU,"hitP(.2)","hitP(.1)");
+ prSpec0=R(prSpec0,"hitP(.15*f)","hitP(.07*f)");
+ lwU=R(lwU,"hitP(.18)","hitP(.07)");})();
+</script>
 </body></html>
