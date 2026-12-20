@@ -6694,4 +6694,78 @@ window.SH_VER="77";
   if(window.CO&&CO.run&&typeof G!="undefined"&&G&&!G.over)return; /* не рвём идущий бой */
   location.replace(location.pathname+"?v="+t+location.hash)}).catch(()=>{})};
  chk();setInterval(chk,120000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)chk()})})();
-</script></body></html>
+</script><script>
+/* v78: истинная форма — прежний корабль Заражённого Астро + кровавые крылья за ним, без лица; глаза на фоне горят */
+window.SH_VER="78";
+function tfSpr(){if(TFS&&TFS.v78)return TFS;const mk=(w,h)=>{const c=document.createElement("canvas");c.width=w;c.height=h;return[c,c.getContext("2d")]};
+ const fp=g=>{g.beginPath();g.moveTo(4,32);g.bezierCurveTo(60,6,170,4,252,31);g.bezierCurveTo(170,52,70,56,4,32);g.closePath()};
+ const[f,g]=mk(256,64);fp(g);let gr=g.createLinearGradient(0,0,256,0);gr.addColorStop(0,"#07020a");gr.addColorStop(.3,"#3a0418");gr.addColorStop(.62,"#d0123f");gr.addColorStop(.85,"#ff7fa3");gr.addColorStop(1,"#fff1c4");g.fillStyle=gr;g.fill();
+ g.save();g.clip();g.lineWidth=1.2;for(let i=0;i<42;i++){const x=8+i*5.8;g.strokeStyle="rgba(0,0,0,"+(.45-.008*i)+")";g.beginPath();g.moveTo(x,32);g.lineTo(x+16,10);g.moveTo(x,32);g.lineTo(x+16,54);g.stroke()}
+ gr=g.createLinearGradient(0,0,0,64);gr.addColorStop(0,"rgba(255,220,235,.35)");gr.addColorStop(.45,"rgba(255,255,255,0)");g.fillStyle=gr;g.fillRect(0,0,256,64);g.restore();
+ g.strokeStyle="rgba(255,236,244,.9)";g.lineWidth=2.2;g.beginPath();g.moveTo(4,32);g.quadraticCurveTo(130,29,244,31);g.stroke();fp(g);g.strokeStyle="rgba(255,150,180,.95)";g.lineWidth=1.6;g.stroke();
+ const[fg,g2]=mk(296,104);g2.shadowColor="rgba(255,0,40,1)";g2.shadowBlur=16;g2.translate(20,20);fp(g2);g2.fillStyle="rgba(200,10,40,.85)";g2.fill();
+ /* перо нужного цвета */
+ const fC=(st)=>{const[c,q]=mk(256,64);fp(q);const gg=q.createLinearGradient(0,0,256,0);st.forEach((v,i)=>gg.addColorStop([0,.3,.62,.85,1][i],v));q.fillStyle=gg;q.fill();q.save();q.clip();q.lineWidth=1.2;for(let i=0;i<42;i++){const x=8+i*5.8;q.strokeStyle="rgba(0,0,0,"+(.42-.008*i)+")";q.beginPath();q.moveTo(x,32);q.lineTo(x+16,10);q.moveTo(x,32);q.lineTo(x+16,54);q.stroke()}
+  const g5=q.createLinearGradient(0,0,0,64);g5.addColorStop(0,"rgba(255,230,240,.3)");g5.addColorStop(.45,"rgba(255,255,255,0)");q.fillStyle=g5;q.fillRect(0,0,256,64);q.restore();q.strokeStyle="rgba(255,236,214,.95)";q.lineWidth=2.2;q.beginPath();q.moveTo(4,32);q.quadraticCurveTo(130,29,244,31);q.stroke();fp(q);q.strokeStyle=st[3];q.lineWidth=1.6;q.stroke();return c};
+ const FC=[fC(["#020103","#0d0208","#3a0414","#a00a2a","#ff2a4a"]),fC(["#020103","#120208","#4a0418","#c0103a","#ff3b55"]),fC(["#020103","#16020a","#5a0620","#e0143f","#ff6a6a"])],FD=fC(["#000000","#050105","#12030a","#3a0414","#c0103a"]);
+ /* целые крылья заранее: 0 — нижнее, 1 — среднее, 2 — верхнее */
+ const WP=[{L:100,n:8,arm:.42},{L:138,n:10,arm:.45},{L:172,n:11,arm:.48}],SC=2,WS=[];
+ for(let i=0;i<3;i++){const P=WP[i],aL=P.L*P.arm,FL=[];
+  for(let j=0;j<P.n;j++){const f=j/(P.n-1),bx=aL*f,by=-Math.sin(f*Math.PI)*aL*.14,an=.95*(1-f)-.12-.06*f,L=P.L*(.42+.58*Math.pow(f,.8));FL.push({bx,by,an,L,f})}
+  let x0=0,x1=0,y0=0,y1=0;for(const F of FL){for(const t of[0,1]){const ex=F.bx+Math.cos(F.an)*F.L*t,ey=F.by+Math.sin(F.an)*F.L*t;x0=Math.min(x0,ex);x1=Math.max(x1,ex);y0=Math.min(y0,ey);y1=Math.max(y1,ey)}}
+  const pd=26,cw=Math.ceil((x1-x0+pd*2)*SC),ch=Math.ceil((y1-y0+pd*2)*SC),[c,q]=mk(cw,ch),ox=(-x0+pd)*SC,oy=(-y0+pd)*SC;
+  const fe=(im,bx,by,a,L,wd,gl)=>{q.save();q.translate(ox+bx*SC,oy+by*SC);q.rotate(a);const h=L*.25*wd*SC;if(gl){q.globalCompositeOperation="lighter";q.globalAlpha=gl;q.drawImage(fg,-20*L*SC/256,-h/2-20*h/64,L*SC*296/256,h*104/64);q.globalAlpha=1;q.globalCompositeOperation="source-over"}q.drawImage(im,0,-h/2,L*SC,h);q.restore()};
+  for(const F of FL)fe(FC[i],F.bx,F.by,F.an,F.L,1.05,.3);
+  for(let j=FL.length-1;j>=0;j--){const F=FL[j];fe(FC[i],F.bx,F.by,F.an,F.L,1.05,0)}
+  for(let j=0;j<P.n;j++){const F=FL[j];fe(FD,F.bx*.95,F.by-3,F.an*.6+.25,P.L*(.26+.12*F.f),1.35,0)}
+  q.strokeStyle="#1a0308";q.lineWidth=5*SC;q.lineCap="round";q.beginPath();FL.forEach((F,j)=>q[j?"lineTo":"moveTo"](ox+F.bx*SC,oy+(F.by-4)*SC));q.stroke();
+  for(const F of FL){q.fillStyle="#05030a";q.strokeStyle="#ff2a4a";q.lineWidth=1.2*SC;q.beginPath();q.moveTo(ox+(F.bx-3)*SC,oy+(F.by-4)*SC);q.lineTo(ox+(F.bx+1)*SC,oy+(F.by-17)*SC);q.lineTo(ox+(F.bx+4)*SC,oy+(F.by-4)*SC);q.closePath();q.fill();q.stroke()}
+  WS.push({c,ox,oy,SC})}
+ const[h1,g3]=mk(512,512);g3.translate(256,256);g3.strokeStyle="rgba(255,40,70,.95)";g3.lineWidth=3;g3.beginPath();g3.arc(0,0,226,0,7);g3.stroke();g3.lineWidth=1.4;g3.beginPath();g3.arc(0,0,210,0,7);g3.stroke();
+ for(let i=0;i<96;i++){const a=i/96*6.283,l=i%8?8:16;g3.strokeStyle=i%8?"rgba(255,40,70,.5)":"rgba(255,170,180,.95)";g3.lineWidth=i%8?1.2:2.4;g3.beginPath();g3.moveTo(Math.cos(a)*(210),Math.sin(a)*(210));g3.lineTo(Math.cos(a)*(210-l),Math.sin(a)*(210-l));g3.stroke()}
+ g3.fillStyle="rgba(255,60,90,.9)";g3.strokeStyle="rgba(255,60,90,.9)";g3.lineWidth=1.6;for(let i=0;i<12;i++){const a=(i+.5)/12*6.283;g3.save();g3.rotate(a);g3.translate(0,-218);const r=i%3;
+  if(r==0){g3.beginPath();g3.moveTo(0,-6);g3.lineTo(5,0);g3.lineTo(0,6);g3.lineTo(-5,0);g3.closePath();g3.fill()}else if(r==1){g3.beginPath();g3.arc(0,0,4,0,7);g3.stroke();g3.beginPath();g3.moveTo(-6,0);g3.lineTo(6,0);g3.stroke()}else{g3.beginPath();g3.moveTo(-5,4);g3.lineTo(0,-5);g3.lineTo(5,4);g3.closePath();g3.stroke()}g3.restore()}
+ for(let i=0;i<8;i++){const a=i/8*6.283;g3.save();g3.rotate(a);g3.translate(0,-226);g3.fillStyle=i%2?"#05030a":"#ff2a4a";g3.beginPath();g3.moveTo(0,-9);g3.lineTo(6,0);g3.lineTo(0,9);g3.lineTo(-6,0);g3.closePath();g3.fill();g3.restore()}
+ const[h2,g4]=mk(512,512);g4.translate(256,256);g4.fillStyle="rgba(20,2,10,.9)";g4.strokeStyle="rgba(255,60,100,.95)";g4.lineWidth=2;g4.beginPath();for(let i=0;i<=28;i++){const a=i/28*6.283,a2=(i+.5)/28*6.283;g4.lineTo(Math.cos(a)*196,Math.sin(a)*196);g4.lineTo(Math.cos(a2)*(i%2?236:222),Math.sin(a2)*(i%2?236:222))}g4.closePath();
+ g4.arc(0,0,180,0,7,true);g4.fill("evenodd");g4.stroke();g4.strokeStyle="rgba(255,190,210,.5)";g4.lineWidth=1;g4.beginPath();g4.arc(0,0,188,0,7);g4.stroke();
+ return TFS={f,fg,h1,h2,WS,v78:1}}
+
+/* задний план формы: лучи, нимбы, крылья (рисуется ДО корабля) */
+function tfBackD(A,x,y,s,al,T){if(al<=0||s<=0)return;const k=u*s,S=tfSpr(),pw=A.tfP||0;cx.save();
+ cx.globalCompositeOperation="lighter";cx.globalAlpha=al*(.28+.25*pw);let g=cx.createRadialGradient(x,y,10*k,x,y,260*k);g.addColorStop(0,"rgba(255,20,50,.5)");g.addColorStop(.5,"rgba(200,0,30,.18)");g.addColorStop(1,"rgba(150,0,20,0)");cx.fillStyle=g;cx.beginPath();
+ for(let i=0;i<18;i++){const a=T*.1+i/18*6.283,w=.035+.02*Math.sin(T*2+i),L=(230+50*Math.sin(T*1.3+i*2))*k;cx.moveTo(x,y);cx.lineTo(x+Math.cos(a-w)*L,y+Math.sin(a-w)*L);cx.lineTo(x+Math.cos(a+w)*L,y+Math.sin(a+w)*L);cx.closePath()}cx.fill();
+ cx.globalAlpha=al*.85;cx.save();cx.translate(x,y);cx.rotate(T*.12);cx.drawImage(S.h1,-175*k,-175*k,350*k,350*k);cx.restore();
+ cx.globalCompositeOperation="source-over";cx.globalAlpha=al*.9;cx.save();cx.translate(x,y);cx.rotate(-T*.2);cx.drawImage(S.h2,-128*k,-128*k,256*k,256*k);cx.restore();
+ const WA=[{dx:70,dy:52,a:.55},{dx:84,dy:14,a:-.18},{dx:70,dy:-20,a:-.78}];
+ for(let i=0;i<3;i++){const P=S.WS[i],wa=WA[i],fl=Math.sin(T*1.5+i*.6)*.13+(pw>0?Math.sin(T*11)*.04*pw:0),br=1+.04*Math.sin(T*1.5+i*.6+1);
+  for(const sd of[-1,1]){cx.save();cx.translate(x+sd*wa.dx*k,y+wa.dy*k);cx.scale(sd,1);cx.rotate(wa.a+fl*(i==0?-1:1));cx.scale(br*1.3,1.3);cx.globalAlpha=al;cx.drawImage(P.c,-P.ox/P.SC*k,-P.oy/P.SC*k,P.c.width/P.SC*k,P.c.height/P.SC*k);cx.restore()}}
+ cx.restore()}
+/* глаза на фоне горят: красное пламя, сами глаза ярче, кровавые лучи к Астро */
+function tfBurn(A,T,p){const L=tfEyes();if(!L.length)return;const c=tfCore(A),b=A.tfB||0,M=Math.min(W,H),G0=tfG("255,20,50"),G1=tfG("255,90,60");cx.save();cx.globalCompositeOperation="lighter";
+ const Q=L.map(e=>tfEyeP(e,T));
+ if(p>0){cx.lineCap="round";cx.beginPath();for(const q of Q){cx.moveTo(q[0],q[1]);cx.lineTo(q[0]+(c[0]-q[0])*p,q[1]+(c[1]-q[1])*p)}cx.globalAlpha=.1+.18*b;cx.strokeStyle="#c0103a";cx.lineWidth=(2+3*b)*u;cx.stroke();cx.globalAlpha=.25+.3*b;cx.strokeStyle="#ff2a4a";cx.lineWidth=(.8+.8*b)*u;cx.stroke()}
+ for(let i=0;i<Q.length;i++){const q=Q[i],e=L[i],w=M*.13*e.s,fl=.7+.3*Math.sin(T*9+e.ph*7)*Math.sin(T*5.3+e.ph*3),r=w*(.5+.12*fl)*(1+.3*b);
+  cx.globalAlpha=Math.min(1,p*1.5)*(.3+.2*fl);cx.drawImage(G0,q[0]-r,q[1]-r,r*2,r*2);
+  /* язычки пламени вверх */
+  for(let j=0;j<3;j++){const ph=(T*1.6+e.ph+j/3)%1,fx=q[0]+Math.sin(e.ph*9+j*2.1+T*3)*w*.25,fy=q[1]-ph*w*.9,fr=w*.22*(1-ph);cx.globalAlpha=Math.min(1,p*1.5)*(1-ph)*.55;cx.drawImage(j%2?G1:G0,fx-fr,fy-fr,fr*2,fr*2)}
+  const im=redImg(e.k);if(im&&p>0){const h=w*im.height/im.width,ph=(T*.5+e.ph)%4.2,bl=ph<.22?Math.abs(Math.cos(ph/.22*Math.PI)):1;cx.globalAlpha=Math.min(1,p*1.5)*(.3+.3*fl);cx.save();cx.translate(q[0],q[1]);cx.scale(1,Math.max(.06,bl));cx.drawImage(im,-w/2,-h/2,w,h);cx.restore()}
+  if(p>=1){const f=(T*(.5+.3*b)+e.ph)%1,r2=(4+4*b)*u;cx.globalAlpha=.9;cx.drawImage(G1,q[0]+(c[0]-q[0])*f-r2,q[1]+(c[1]-q[1])*f-r2,r2*2,r2*2)}}
+ cx.restore()}
+/* отрисовка: фон и крылья — до корабля; атаки — после */
+{const _a=ibAsD;ibAsD=function(){const A=G.A;if(A&&A.inf&&A.Z&&A.Z.s=="tru"){const Z=A.Z,T=performance.now()/1000;try{cx.save();const d=Math.min(1,Math.max(0,(Z.t-.5)/2));if(d>0){cx.fillStyle="rgba(4,0,6,"+.62*d+")";cx.fillRect(0,0,W,H)}
+  tfBurn(A,T,Z.bp||0);if(Z.fal>0)tfBackD(A,A.x,A.y+20*Q7K*u,Math.max(.05,Z.fa||0),Z.fal,T);cx.restore()}catch(e){console.error(e)}}
+ return _a.apply(this,arguments)}}
+tfDraw=function(A,T){const Z=A.Z;if(!Z||Z.s!="tru")return;cx.save();
+ for(const s of["tA","tB"]){const X=A[s];if(X&&X.t>=0)try{TF[X.q].d(A,X,T)}catch(e){console.error(e)}}
+ tfPD(A,T);
+ if(A.tcap&&A.tcap.t<2.2){const a=Math.min(1,A.tcap.t/.25)*Math.min(1,(2.2-A.tcap.t)/.5);cx.globalAlpha=a;cx.textAlign="center";cx.textBaseline="middle";cx.font="italic 900 "+(15*u|0)+"px Trebuchet MS,sans-serif";cx.lineWidth=4*u;cx.strokeStyle="rgba(0,0,0,.85)";const tx="✦ "+A.tcap.nm+" ✦",y=H*.55;cx.strokeText(tx,W/2,y);cx.fillStyle="#ff4a5f";cx.fillText(tx,W/2,y)}
+ cx.restore()};
+tfDeathD=function(){const D=G.tfX;if(!D)return;D.t+=1/60;if(D.t>1.6){G.tfX=null;return}const T=performance.now()/1000,a=Math.max(0,1-D.t/1.2);cx.save();tfBackD({tfP:1},D.x,D.y,1+D.t*.6,a,T);cx.globalCompositeOperation="lighter";cx.globalAlpha=Math.max(0,1-D.t/.8)*.8;cx.fillStyle="#ff2a4a";cx.fillRect(0,0,W,H);cx.restore()};
+/* корабль виден всё время; в начале — сбой и тряска, крылья вырываются из-за спины */
+{const _t=Q7S.tru;Q7S.tru=(A,Z,dt)=>{_t(A,Z,dt);if(A.Z!==Z)return;const it=Z.t;A.al7=it<1.4&&q7R()<.25?.5:1;A.cl7=0;
+ if(it<3){const m=Z.mv;Z.mv=(A,dt)=>{q7Lerp(A,W/2,H*.3,2,dt);A.bank=0;A.zs=1;if(it<3)A.x+=(q7R()-.5)*7*u*(1-it/3)}}else Z.mv=(A,dt)=>{const t=performance.now()/1000;q7Lerp(A,W/2+Math.sin(t*.42)*W*.14,H*.3+Math.sin(t*.77)*H*.02,1.2,dt);A.bank=IBC_(Math.atan2(-(G.x-A.x),G.y-A.y),-.25,.25)*.5;A.zs=1}}}
+/* попадания — по силуэту корабля, как раньше */
+{const _h=ibHit;ibHit=function(x,y){const A=G.A;if(A&&A.Z&&A.Z.s=="tru"){if(A.Z.t<4.5)return false;const k=Q7K*u*(A.zs||1),dx=(x-A.x)/(110*k),dy=(y-A.y-6*k)/(80*k);return dx*dx+dy*dy<1}return _h(x,y)}}
+
+</script>
+</body></html>
