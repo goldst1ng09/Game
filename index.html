@@ -6028,4 +6028,18 @@ if(typeof Q9IOS!="undefined"&&Q9IOS){let q14p=0;
  document.addEventListener("visibilitychange",()=>{if(document.hidden){try{el&&el.pause()}catch(e){}}else go()});
  addEventListener("pageshow",go);})();
 </script>
+<script>
+/* v63: совместный вылет — запасной ретранслятор (TURN) для телефонов в разных сетях/на мобильном интернете + код ошибки в сообщении */
+(()=>{const P0=window.peerjs&&window.peerjs.Peer;if(!P0||!window.CO)return;
+ let ice=[{urls:"stun:stun.l.google.com:19302"},{urls:["turn:eu-0.turn.peerjs.com:3478","turn:us-0.turn.peerjs.com:3478"],username:"peerjs",credential:"peerjsp"}],lastE=null;
+ const mk=async()=>{try{if(!(crypto&&crypto.subtle))return;const user=(Math.floor(Date.now()/1000)+86400)+":pn",k=await crypto.subtle.importKey("raw",new TextEncoder().encode("openrelayprojectsecret"),{name:"HMAC",hash:"SHA-1"},false,["sign"]),
+  sg=new Uint8Array(await crypto.subtle.sign("HMAC",k,new TextEncoder().encode(user)));let b="";for(const x of sg)b+=String.fromCharCode(x);const h="staticauth.openrelay.metered.ca";
+  ice=[ice[0],{urls:["turn:"+h+":80","turn:"+h+":443?transport=tcp","turns:"+h+":443?transport=tcp"],username:user,credential:btoa(b)},ice[1]]}catch(e){}};
+ mk();setInterval(mk,6*3600*1000);
+ class P1 extends P0{constructor(a,b){const id=typeof a=="string"?a:undefined,o=Object.assign({},(typeof a=="string"?b:a)||{});o.config=Object.assign({},o.config||{},{iceServers:ice});
+  if(id!==undefined)super(id,o);else super(o);lastE=null;this.on("error",e=>{lastE=e&&e.type||"?"})}}
+ window.peerjs.Peer=P1;
+ const wrap=f=>async function(){lastE=null;const t0=Date.now(),r=await f.apply(this,arguments);if(/^Нет связи/.test(CO.note||"")){CO.note+=" (код: "+(lastE||(Date.now()-t0>11000?"нет ответа":"?"))+")";const el=document.getElementById("coNt");if(el)el.textContent=CO.note}return r};
+ CO.join=wrap(CO.join);CO.create=wrap(CO.create);})();
+</script>
 </body></html>
