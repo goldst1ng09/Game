@@ -5563,7 +5563,7 @@ function drawUI(force){
  <div class="row"><button class="btn alt" onclick="CO.close()">Закрыть</button></div>`;
  else if(CO.host){const gs=others().filter(p=>p.presence.role=="g");const sx=MP.sx?1:0;
   h=`<small style="text-align:center">Код вылета — отправь другу</small><div class="cd">${esc(CO.code.toUpperCase())}</div>
-  <button class="btn alt" onclick="CO.copy()">📋 Скопировать приглашение</button>
+  <button class="btn alt" onclick="CO.copy()">🔗 Пригласить друга</button>
   ${hasDream()?`<select id="coM" onchange="CO.set({sx:+this.value})"><option value="0" ${sx?"":"selected"}>Обычные уровни</option><option value="1" ${sx?"selected":""}>Сны</option></select>`:""}
   <select id="coL" onchange="CO.set({lv:+this.value})">${lvOpts(sx)}</select>
   <div class="pl"><span>${esc(nick)} (ты)</span><span class="ok">капитан</span></div>
@@ -6665,5 +6665,23 @@ Q7J2.push(["Финал: истинная форма","tru"]);
   if(!on){if(d)d.style.display="none";return}if(!d){d=document.createElement("div");d.id="coNet";d.style.cssText="position:fixed;left:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 34px);z-index:9;font:700 12px Trebuchet MS,sans-serif;color:#fff;background:rgba(10,16,48,.7);padding:3px 7px;pointer-events:none";document.body.appendChild(d)}
   d.style.display="block";const a=SH_NET.age;d.textContent=a>3000?"🔴 нет связи "+Math.round(a/1000)+" с":SH_NET.direct?"🟢 прямая связь":"🟡 связь через сервер"},500)})();
 
+</script>
+<script>
+/* v76: приглашение-ссылка. Друг открывает ссылку и сразу попадает в вылет, код вводить не нужно */
+(()=>{if(!window.CO)return;
+ const site=/^https?:$/.test(location.protocol)?location.origin+location.pathname:"https://goldst1ng09.github.io/Game/";
+ const link=c=>site+"#v="+String(c).toUpperCase();
+ const note=t=>{CO.note=t;const el=document.getElementById("coNt");if(el)el.textContent=t};
+ const copy=t=>new Promise((ok,no)=>{try{if(navigator.clipboard&&window.isSecureContext)return navigator.clipboard.writeText(t).then(ok,()=>fb()?ok():no())}catch(e){}fb()?ok():no();
+  function fb(){try{const a=document.createElement("textarea");a.value=t;a.setAttribute("readonly","");a.style.cssText="position:fixed;top:0;left:0;opacity:0";document.body.appendChild(a);a.select();a.setSelectionRange(0,t.length);const r=document.execCommand("copy");a.remove();return r}catch(e){return false}}});
+ CO.copy=()=>{if(!CO.code)return;const u=link(CO.code),txt="Летим вместе в «Покоритель небес»! Нажми на ссылку, и ты сразу в моём вылете:";
+  if(navigator.share){navigator.share({title:"Покоритель небес",text:txt,url:u}).then(()=>note("Приглашение отправлено!"),e=>{if(e&&e.name=="AbortError")return;copy(u).then(()=>note("Ссылка скопирована — отправь её другу"),()=>prompt("Скопируй ссылку:",u))});return}
+  copy(txt+" "+u).then(()=>note("Ссылка скопирована — отправь её другу"),()=>prompt("Скопируй ссылку:",u))};
+ /* открыли по ссылке-приглашению — сами заходим в вылет */
+ const m=/[#&]v=([A-Za-z0-9]{5})/.exec(location.hash);if(!m)return;const code=m[1].toLowerCase();
+ try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}
+ let n=0;const go=()=>{n++;if(n>60)return;if(!CO.lobby||typeof G=="undefined"){setTimeout(go,500);return}
+  try{if(G&&gm.style.display=="block"){setTimeout(go,1000);return}const b=document.getElementById("coB");if(b)b.click();setTimeout(()=>{try{CO.join(code)}catch(e){}},300)}catch(e){setTimeout(go,500)}};
+ setTimeout(go,800)})();
 </script>
 </body></html>
