@@ -7148,4 +7148,25 @@ window.SH_VER="85";
 </script>
 <script>/* v86: вход в совместный вылет из списка, код из 3 цифр */
 window.SH_VER="86";</script>
+<script>/* v87: лёгкая отрисовка толпы ихора (вылет браузера на слабых телефонах в финале 10 уровня) */
+{const OQ=window.OQ={n:0,pn:0,lo:0,bc:0,C:{},cn:0};
+ (function f(){OQ.pn=OQ.n;OQ.n=0;OQ.lo=OQ.pn>6;OQ.bc=OQ.pn>10;requestAnimationFrame(f)})();
+ const src=dOil.toString();
+ let s=src.replace("const T=performance.now()/1000+(ph||0)","const _onc=typeof cx!=\"undefined\"&&c===cx;if(_onc)OQ.n++;const T=performance.now()/1000+(ph||0)")
+  .replace("for(let j=2;j<n-1;j+=2)","for(let j=2;j<(_onc&&OQ.lo?0:n-1);j+=2)")
+  .replace("for(let j=3;j<n;j+=3)","for(let j=3;j<n;j+=(_onc&&OQ.lo?6:3))")
+  .replace(" for(let i=0;i<N;i++){const a=i*6.2832/N"," if(_onc&&OQ.bc&&!fl){const im=OQ.body(s,T);if(im){c.drawImage(im.c,-im.h,-im.h,im.h*2,im.h*2);c.restore();return}}\n for(let i=0;i<N;i++){const a=i*6.2832/N");
+ if(s!==src&&s.split("OQ.").length>=5){
+  const dO0=dOil;
+  /* тело капли рисуется заранее: 12 кадров на размер, дальше только drawImage */
+  OQ.body=function(sz,T){if(!(sz>1))return null;const k=Math.round(Math.log(sz)*14);let E=OQ.C[k];
+   if(!E){if(OQ.cn>=40)return null;OQ.cn++;sz=Math.exp(k/14);const d=Math.min(2,(typeof dpr=="number"&&dpr)||1),r=sz*.52,h=Math.ceil(r*1.25),S=Math.ceil(h*2*d),F=[];
+    const now=performance.now()/1000;
+    for(let f=0;f<12;f++){const cv=document.createElement("canvas");cv.width=cv.height=S;const q=cv.getContext("2d");q.setTransform(d,0,0,d,0,0);dO0(q,h,h,sz,false,f*.55-now,1);F.push(cv)}
+    E=OQ.C[k]={F,h,sz}}
+   const i=Math.floor(((T%6.6)+6.6)%6.6/.55)%12;return{c:E.F[i],h:E.h*sz/E.sz}};
+  try{dOil=(0,eval)("("+s+")")}catch(e){dOil=dO0}
+ }}
+window.SH_VER="87";
+</script>
 </body></html>
