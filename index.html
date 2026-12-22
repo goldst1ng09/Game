@@ -7279,4 +7279,10 @@ function r8NoEn(A){A.off7=null;A.sm7c=99;G.nosp=1;if(G.e.length)G.e=[];if(G.crt&
 {const o=spE;spE=function(){const r=o.apply(this,arguments);if(r8Hands())G.e[G.e.length-1].dead=1;return r}}
 window.SH_VER="88";
 </script>
+<script>
+/* v89: в секретном режиме (10 секретных уровней и «Пленники снов») враги бьют вдвое слабее. Заражённый Астро не меняется: у него свои 2,5% за попадание */
+const Q89K=.5;
+{const h0=hitP;hitP=function(f){if(G&&(G.sx2>1||G.lv==10&&!(G.A&&G.A.inf)))f*=Q89K;return h0.call(this,f)}}
+window.SH_VER="89";
+</script>
 </body></html>
