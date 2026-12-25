@@ -7553,6 +7553,10 @@ const n4O=(p,q)=>[p[0]+Math.sin(p[2])*p[3]*q,p[1]-Math.cos(p[2])*p[3]*q];
 function n4Strip(P,M,q0,q1,T,torn){cx.beginPath();for(let i=0;i<=M;i++){const c=n4O(P[i],typeof q1=="function"?q1(i/60):q1);cx[i?"lineTo":"moveTo"](c[0],c[1])}
  const a=typeof q0=="function"?q0(M/60):q0,b=typeof q1=="function"?q1(M/60):q1,p=P[M],J=[9,2,13,4,8,1,12,5,10];if(torn)for(let k=0;k<J.length;k++){const f=(k+.5)/J.length,c=n4O(p,b+(a-b)*f),j=J[k]*(1+.2*Math.sin(T*4+k*2));cx.lineTo(c[0]+Math.cos(p[2])*j,c[1]+Math.sin(p[2])*j)}
  for(let i=M;i>=0;i--){const c=n4O(P[i],typeof q0=="function"?q0(i/60):q0);cx.lineTo(c[0],c[1])}cx.closePath()}
+/* глаз фона (ibBgEyes): тот же спрайт, то же свечение, тот же ритм моргания; под ним мягкая тень, чтобы читался на ткани */
+function n4Eye(x,y,w,k,op,T,ph,rot){const im=redImg(k);if(!im)return;const al=cx.globalAlpha,h=w*im.height/im.width,q=(T*.5+ph)%4.2,bl=q<.22?Math.abs(Math.cos(q/.22*Math.PI)):1,R=w*.62,GL=q7EyeGlow()[0];cx.save();cx.translate(x,y);
+ const g=cx.createRadialGradient(0,0,R*.2,0,0,R);g.addColorStop(0,"rgba(6,0,3,.92)");g.addColorStop(.6,"rgba(6,0,3,.7)");g.addColorStop(1,"rgba(6,0,3,0)");cx.fillStyle=g;cx.globalAlpha=al*op;cx.beginPath();cx.arc(0,0,R,0,7);cx.fill();
+ cx.globalCompositeOperation="lighter";cx.drawImage(GL,-w*.8,-w*.8,w*1.6,w*1.6);cx.globalCompositeOperation="source-over";cx.rotate(rot);cx.scale(1,Math.max(.06,bl*op));cx.drawImage(im,-w/2,-h/2,w,h);cx.restore()}
 const n4V=s=>Math.pow(Math.max(0,Math.sin(Math.min(1,s)*Math.PI)),.7);
 function n4Cap(T,p,a,ln){const al=cx.globalAlpha,grow=.3+.7*p,P=n4Geo(T,ln),M=Math.max(8,Math.round(60*grow)),torn=p<1,S=n2Spr(),at=t=>P[Math.min(60,Math.round(t*60))],vis=t=>n3C((grow-t)/.05,0,1);
  cx.save();cx.lineJoin="round";cx.lineCap="round";
@@ -7561,9 +7565,9 @@ function n4Cap(T,p,a,ln){const al=cx.globalAlpha,grow=.3+.7*p,P=n4Geo(T,ln),M=Ma
  if(p>0)for(const[d,w,c] of[[.55,2.1,"rgba(255,40,70,.13)"],[.28,1.6,"rgba(255,70,90,.17)"]]){const V=n4Geo(T-d,ln);cx.globalAlpha=al*p;n4Strip(V,M,s=>-1-(w-1)*n4V(s*60/M),s=>1+(w-1)*n4V(s*60/M),T);cx.fillStyle=c;cx.fill()}
  cx.globalCompositeOperation="source-over";cx.globalAlpha=al;
  /* ткань: тёмные края, мягкий свет посередине, блик скользит вместе с волной */
- n4Strip(P,M,-1,1,T,torn);cx.strokeStyle="#0d0006";cx.lineWidth=6;cx.stroke();cx.fillStyle="#22020b";cx.fill();
+ n4Strip(P,M,-1,1,T,torn);cx.strokeStyle="#0d0006";cx.lineWidth=6;cx.stroke();cx.fillStyle="#1c0209";cx.fill();
  const sh=t=>.16+.2*Math.sin(T*1.5-t*8);
- [[.86,"#3a0411"],[.72,"#560719"],[.58,"#760a21"],[.45,"#980e29"],[.33,"#b91530"],[.21,"#d62039"],[.11,"#ee3a4f"],[.045,"#ff7580"]].forEach(([h,c])=>{n4Strip(P,M,t=>sh(t)*(1-h)-h,t=>sh(t)*(1-h)+h,T);cx.fillStyle=c;cx.fill()});
+ [[.86,"#26030c"],[.72,"#30040f"],[.58,"#3c0512"],[.45,"#4a0717"],[.33,"#5a091c"],[.21,"#6e0d23"],[.11,"#8c152d"],[.045,"#b42a40"]].forEach(([h,c])=>{n4Strip(P,M,t=>sh(t)*(1-h)-h,t=>sh(t)*(1-h)+h,T);cx.fillStyle=c;cx.fill()});
  /* глубина: у корпуса темнее; складки */
  {const e=P[Math.min(M,22)],g=cx.createLinearGradient(0,-40,0,-150);g.addColorStop(0,"rgba(8,0,4,.72)");g.addColorStop(1,"rgba(8,0,4,0)");n4Strip(P,Math.min(M,26),-1,1,T);cx.fillStyle=g;cx.fill()}
  for(const[q,c,w] of[[-.62,"rgba(14,0,6,.5)",2.2],[-.57,"rgba(255,150,150,.22)",.9],[.66,"rgba(14,0,6,.5)",2],[.71,"rgba(255,150,150,.2)",.8]]){cx.strokeStyle=c;cx.lineWidth=w;cx.beginPath();for(let i=0;i<=M;i++){const o=n4O(P[i],q+.07*Math.sin(i*.25-T*1.5));cx[i?"lineTo":"moveTo"](o[0],o[1])}cx.stroke()}
@@ -7576,18 +7580,18 @@ function n4Cap(T,p,a,ln){const al=cx.globalAlpha,grow=.3+.7*p,P=n4Geo(T,ln),M=Ma
   cx.fillStyle="#ffd9d4";for(let i=7;i<M-1;i+=2){const o=n4O(P[i],sd*.83),t=i/60;cx.globalAlpha=al*(.35+.65*Math.max(0,Math.sin(T*2.6-t*14)));cx.beginPath();cx.arc(o[0],o[1],1.5-.7*t,0,7);cx.fill()}cx.globalAlpha=al}
  /* вышивка: месяцы и звёзды загораются по очереди */
  [.235,.375,.51,.64,.75,.83].forEach((t,j)=>{const v=vis(t);if(v<=0)return;const c=at(t),g=.5+.5*Math.sin(T*2.2-j*1.05),r=(10.5-7*t)*(1+.12*g),h=r*2.6;cx.globalCompositeOperation="lighter";cx.globalAlpha=al*v*.6*g;cx.drawImage(tfG("255,90,100"),c[0]-h,c[1]-h,h*2,h*2);cx.globalCompositeOperation="source-over";cx.globalAlpha=al*v*(.65+.35*g);if(j%2)r8Moon(c[0],c[1],r,c[2]+.5,"#ffe4e0");else star4(c[0],c[1],r*1.15,T*.4+j,"#fff2ee");cx.globalAlpha=al});
- /* глаза следят за самолётом и моргают волной */
- [[.305,29,.4],[.445,24,.9],[.578,19,1.4],[.697,14.5,1.9]].forEach(([t,w,ph])=>{const v=vis(t);if(v<=0)return;const c=at(t);cx.globalAlpha=al;n3Eye(c[0],c[1],w,v*n3Bl(T,-ph*.3),a-c[2],T,c[2],0)});
+ /* глаза: те же картинки, свечение и моргание, что у глаз на фоне */
+ [[.3,46,"e2",3.1],[.445,43,"e3",1.7],[.575,35,"e2",.6],[.695,27,"e2",2.4]].forEach(([t,w,im,ph])=>{const v=vis(t);if(v<=0)return;const c=at(t);cx.globalAlpha=al;n4Eye(c[0],c[1],w,im,v,T,ph,.16*Math.sin(c[2]))});
  /* обод у корпуса: чеканка, камни и большой глаз */
  {const w=49,y=-52,br=(h,c)=>{cx.beginPath();cx.moveTo(-w-h*.3,y-h*.5);cx.quadraticCurveTo(0,y+15-h*.5,w+h*.3,y-h*.5);cx.lineTo(w+h*.3,y+h*.5);cx.quadraticCurveTo(0,y+15+h*.5,-w-h*.3,y+h*.5);cx.closePath();cx.fillStyle=c;cx.fill()};br(20,"#0d0006");br(16.5,"#ff5a6c");br(13.5,"#4a0616");
   for(let i=0;i<9;i++){const q=i/4-1,x=q*w*.9,yy=y+7.5*(1-q*q),g=.5+.5*Math.sin(T*2.8-Math.abs(q)*3.2);cx.globalAlpha=al*(.55+.45*g);if(i%2)star4(x,yy,5,0,"#ffe9e4");else{cx.fillStyle="#ff8c94";cx.beginPath();cx.moveTo(x,yy-4.4);cx.lineTo(x+3.2,yy);cx.lineTo(x,yy+4.4);cx.lineTo(x-3.2,yy);cx.fill()}}cx.globalAlpha=al;
-  const c=at(.115);n3Eye(c[0],c[1],50,n3Bl(T,0),a-(c[2]+1.5708),T,c[2]+1.5708,3)}
+  const c=at(.14);n4Eye(c[0],c[1],68,"e1",1,T,0,(c[2]+1.5708)*.6)}
  /* край, который ещё срастается: светящиеся нити */
  if(torn&&p>0){const e=P[M];cx.globalCompositeOperation="lighter";l4D(l4Spr().flare,e[0],e[1],70,34,e[2]+1.5708,al);for(let k=0;k<7;k++){const o=n4O(e,k/3-1);cx.strokeStyle="rgba(255,170,170,.8)";cx.lineWidth=1.3;cx.beginPath();cx.moveTo(o[0],o[1]);cx.quadraticCurveTo(o[0]+Math.cos(e[2]+Math.sin(T*7+k))*9,o[1]+Math.sin(e[2]+Math.sin(T*7+k))*9,o[0]+Math.cos(e[2])*(12+k*5%14)-Math.sin(e[2])*Math.sin(T*9+k*2)*5,o[1]+Math.sin(e[2])*(12+k*5%14)+Math.cos(e[2])*Math.sin(T*9+k*2)*5);cx.stroke()}cx.globalCompositeOperation="source-over"}
  /* кончик: на цепочке качается месяц с глазом */
  const f=n3E((p-.86)/.14);if(f>0){const e=P[60],sw=.34*Math.sin(T*1.5-6.2)+.1*Math.sin(T*2.7),mx=e[0]+Math.sin(sw)*30*f,my=e[1]+Math.cos(sw)*30*f,r=(40+4*Math.sin(T*3))*f;cx.strokeStyle="#ff97a0";cx.lineWidth=1.6;cx.beginPath();cx.moveTo(e[0],e[1]);cx.lineTo(mx,my-10*f);cx.stroke();star4(e[0],e[1],8*f,T*1.2,"#fff");
   cx.globalCompositeOperation="lighter";cx.globalAlpha=al*.95*f;cx.drawImage(tfG("255,44,66"),mx-r,my-r,r*2,r*2);n2D(S.sig,mx,my,58*f,-T*.7,al*.55*f);cx.globalCompositeOperation="source-over";cx.globalAlpha=al*f;
-  r8Moon(mx,my,17.5,1.25-Math.PI*.9+sw,"#0d0006");r8Moon(mx,my,15.8,1.25-Math.PI*.9+sw,"#ff4a5e");r8Moon(mx,my,13.6,1.25-Math.PI*.9+sw,"#ffe6e2");n3Eye(mx+1,my+2,14,n3Bl(T,1.4),a,T,0,0);cx.globalAlpha=al}
+  r8Moon(mx,my,17.5,1.25-Math.PI*.9+sw,"#0d0006");r8Moon(mx,my,15.8,1.25-Math.PI*.9+sw,"#ff4a5e");r8Moon(mx,my,13.6,1.25-Math.PI*.9+sw,"#ffe6e2");n4Eye(mx+1,my,25,"e2",1,T,3.6,0);cx.globalAlpha=al}
  /* звёздная пыль осыпается с колпака */
  cx.globalCompositeOperation="lighter";for(let j=0;j<20;j++){const q=(T*(.2+.02*(j%5))+j*.137)%1,i=12+(j*29%47);if(i>M)continue;const o=n4O(P[i],j%2?.9:-.9);cx.globalAlpha=al*Math.sin(q*Math.PI)*.9;star4(o[0]+9*Math.sin(T*1.3+j),o[1]+46*q,(j%3?2.2:4)*(1-q*.4),T*1.6+j,j%2?"#ff5468":"#ffd8d2")}
  cx.restore()}
@@ -7676,6 +7680,6 @@ function n3Blade(x,y,a,L,d,T){cx.save();cx.translate(x,y);cx.rotate(a);cx.scale(
  cx.strokeStyle="#0d0006";cx.lineWidth=6*u;cx.stroke();const g=cx.createLinearGradient(0,-18*u,0,w);g.addColorStop(0,"#ff5266");g.addColorStop(.2,"#a00c28");g.addColorStop(.55,"#3a0412");g.addColorStop(1,"#e0203c");cx.fillStyle=g;cx.fill();cx.strokeStyle="#ff4a60";cx.lineWidth=1.8*u;cx.stroke();
  cx.strokeStyle="rgba(255,110,122,.45)";cx.lineWidth=1.2*u;cx.beginPath();for(let i=1;i<N;i++){const f=i/N;cx.moveTo(L*f,-4*u);cx.lineTo(L*f-L*.06,w*Math.pow(1-f,.55)*.8)}cx.stroke();
  cx.globalCompositeOperation="lighter";for(const[c,lw] of[["rgba(255,40,64,.5)",9],["#ff98a0",3],["#fff2f0",1.2]]){cx.strokeStyle=c;cx.lineWidth=lw*u;cx.beginPath();cx.moveTo(0,-7*u);cx.quadraticCurveTo(L*.5,-17*u,L,0);cx.stroke()}cx.restore()}
-window.SH_VER="94";
+window.SH_VER="95";
 </script>
 </body></html>
