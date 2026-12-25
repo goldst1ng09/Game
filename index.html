@@ -7821,4 +7821,16 @@ function sdMerge(k){const d=SDN[k];modal(`<canvas id="sdm" width="560" height="4
   requestAnimationFrame(f)})()}
 window.SH_VER="98";
 </script>
+<script>/* v99: меньше памяти под музыку (вылет Safari на iPhone в бою с Астро).
+   Распакованная музыка Ихора (~130 МБ) раньше держалась всю игру, музыка Астро (~60 МБ) — и в бою с заражённым Астро.
+   Теперь в памяти только то, что играет; при возврате трек распаковывается заново. */
+{const m0=muFree;muFree=function(m){const r=m0.apply(this,arguments);
+  try{if(m!="k"&&m!="a"){Q8AB=null;if(!KN)kbuf=null}
+   if(m!="o"&&G&&G.A&&G.A.inf&&!osrc)obuf=null}catch(e){}
+  return r}}
+setInterval(()=>{try{if(typeof musMode=="undefined")return;
+  if(musMode!="k"&&musMode!="a"&&!KN&&Q8AB){Q8AB=null;kbuf=null}
+  if(musMode!="o"&&!osrc&&obuf&&G&&G.A&&G.A.inf)obuf=null}catch(e){}},2000);
+window.SH_VER="99";
+</script>
 </body></html>
